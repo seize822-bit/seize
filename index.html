@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="검안관리">
+<meta name="theme-color" content="#17263B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>검안 고객관리</title>
+<style>
+:root{--navy:#17263B;--navy2:#24384F;--ink:#27323F;--muted:#7B8694;--line:#DDE2E8;--line2:#C9D1DA;--bg:#F3F5F8;--gold:#A8834C;--gold-soft:#FBF6ED;--r:#AE453D;--r-soft:#F8ECEB;--l:#2D5C8E;--l-soft:#EAF0F7;--ok:#2F7D5B;--ok-soft:#E7F3ED}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{letter-spacing:-.01em}
+.muted{color:var(--muted)}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:62px}
+.top .ttl{flex:1;min-width:0;font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl small{display:block;font-size:11px;letter-spacing:.12em;color:#D9BF90;font-weight:700;margin-bottom:1px}
+.tb{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.tb svg{width:19px;height:19px}
+.tb.back{padding:0 12px 0 8px}
+.save-st{font-size:13px;color:#C9D3DF;white-space:nowrap}
+.browser-flag{background:#B7791F;color:#fff;font-size:13px;font-weight:700;text-align:center;padding:6px 10px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 80px}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(20,35,55,.06),0 6px 18px rgba(20,35,55,.05);padding:18px 20px;margin-bottom:16px}
+.sec-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.sec-h .no{background:var(--navy);color:#fff;font-weight:800;font-size:13px;border-radius:6px;padding:3px 8px}
+.sec-h h2{font-size:18px;margin:0;color:var(--navy);font-weight:800}
+.sec-h .en{font-size:10.5px;letter-spacing:.24em;color:var(--gold);font-weight:700}
+.sec-h .sp{flex:1}
+h3.sub{font-size:15px;color:var(--navy);margin:18px 0 8px;font-weight:800}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-weight:700;font-size:15.5px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn svg{width:19px;height:19px}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.danger{color:var(--r);border-color:#E6C4C1;background:#fff}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px}
+.btn.big{min-height:70px;font-size:18.5px;border-radius:16px;padding:0 24px}
+.btn:disabled{opacity:.45}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap}
+/* chips */
+.chips{display:flex;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line2);background:#fff;font-size:15px;font-weight:600;color:var(--ink);margin:0 8px 8px 0;user-select:none;-webkit-user-select:none;line-height:1.2}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.r{color:var(--r);border-color:#E3BDB9;min-width:46px;padding:0 10px}.chip.r.on{background:var(--r);border-color:var(--r);color:#fff}
+.chip.l{color:var(--l);border-color:#BCCDE0;min-width:46px;padding:0 10px}.chip.l.on{background:var(--l);border-color:var(--l);color:#fff}
+.chip.b.on{background:var(--gold);border-color:var(--gold)}
+.chip.star{min-width:44px;padding:0;font-size:20px;color:#C9D1DA;border-color:transparent;background:transparent;margin-right:2px}
+.chip.star.on{color:var(--gold);background:transparent;border-color:transparent}
+.chip.no-mb{margin-bottom:0}
+/* fields */
+.in{font:inherit;font-size:16px;height:46px;border:1.5px solid var(--line2);border-radius:11px;padding:0 12px;background:#fff;color:var(--ink);width:100%;-webkit-appearance:none;appearance:none;min-width:0}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237B8694' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+textarea.in{height:auto;min-height:104px;padding:10px 12px;line-height:1.6;resize:vertical}
+.in:focus{outline:none;border-color:var(--l);box-shadow:0 0 0 3px rgba(45,92,142,.15)}
+.in::placeholder{color:#AAB3BE}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f>label{font-size:13px;color:var(--muted);font-weight:700}
+.f>label b{color:var(--r)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}
+.qrow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;padding:12px 0 4px;border-bottom:1px dashed var(--line)}
+.qrow:last-child{border-bottom:0}
+.qrow>.ql{font-weight:800;color:var(--navy);padding-top:10px;font-size:15px}
+.qrow>.ql small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inline>.in{width:auto;flex:1;min-width:140px}
+@media (max-width:820px){.g4,.g6{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.g2,.g3,.g4,.g6{grid-template-columns:1fr 1fr}.qrow{grid-template-columns:1fr}.qrow>.ql{padding-top:2px}.span3{grid-column:span 2}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,35,55,.06),0 6px 18px rgba(20,35,55,.05)}
+.stat span{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.stat b{display:block;font-size:30px;color:var(--navy);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat b small{font-size:14px;color:var(--muted);font-weight:600;margin-left:3px}
+.stat.gold b{color:var(--gold)}
+@media (max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.banner{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.banner.warn{background:var(--gold-soft);color:#7A5A2A;border:1.5px solid #E7D5B4}
+.banner.red{background:var(--r-soft);color:var(--r);border:1.5px solid #E6C4C1}
+.banner .sp{flex:1}
+/* lists */
+.li{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border-bottom:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--l-soft);color:var(--l);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.li .main{flex:1;min-width:0}
+.li .nm{font-weight:800;font-size:16.5px;color:var(--navy)}
+.li .sub{font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .rt{text-align:right;font-size:13px;color:var(--muted);flex:none}
+.empty{color:var(--muted);text-align:center;padding:26px 0;font-size:15px}
+.bdg{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--muted);margin:2px 4px 2px 0;white-space:nowrap}
+.bdg.red{background:var(--r-soft);color:var(--r)}.bdg.gold{background:var(--gold-soft);color:#8B6A35}.bdg.ok{background:var(--ok-soft);color:var(--ok)}.bdg.blue{background:var(--l-soft);color:var(--l)}
+.search{position:relative;margin-bottom:6px}
+.search .in{padding-left:42px;height:50px;font-size:17px}
+.search svg{position:absolute;left:14px;top:15px;width:20px;height:20px;color:var(--muted)}
+/* customer header */
+.c-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.c-head .av{width:60px;height:60px;font-size:24px}
+.c-head h1{margin:0;font-size:24px;color:var(--navy)}
+.c-head .meta{color:var(--muted);font-size:14.5px;margin-top:4px}
+.kv{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv>span{width:120px;flex:none;color:var(--muted);font-weight:700;font-size:13.5px;padding-top:1px}
+.kv>b{font-weight:600;flex:1}
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t{border-collapse:separate;border-spacing:0;width:100%}
+table.t th{font-size:12.5px;color:var(--muted);font-weight:800;padding:8px 6px;text-align:center;border-bottom:1.5px solid var(--line);white-space:nowrap}
+table.t td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t th.R{color:var(--r);background:var(--r-soft)}table.t th.L{color:var(--l);background:var(--l-soft)}
+table.t td.k{text-align:left;font-weight:800;color:var(--navy);white-space:nowrap;padding-right:10px;font-size:15px}
+table.t td.k small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+table.t td.gs,table.t th.gs{border-left:1.5px solid var(--line)}
+table.t .in{height:42px;text-align:center;padding:0 4px;font-size:16px;background-image:none;text-align-last:center}
+table.t td.na{background:#F1F3F6;border-radius:8px}
+table.rx{min-width:960px}
+table.rx tr.final td{background:var(--gold-soft)}
+table.rx tr.final td.k{color:var(--gold)}
+table.hist td{font-size:14.5px;white-space:nowrap;padding:9px 6px;font-variant-numeric:tabular-nums}
+.calc-line{margin-top:10px;padding:10px 14px;background:var(--bg);border-radius:12px;font-size:14.5px;font-weight:600}
+.calc-line b.tr{color:var(--r)}.calc-line b.tl{color:var(--l)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* checklist */
+table.ck td{padding:4px 6px;text-align:left}
+table.ck td.n{width:30px;color:#9AA4B0;font-weight:800;font-size:13px;text-align:center}
+table.ck td.nm{width:190px;font-weight:700;font-size:15px}
+table.ck td.c{width:120px;white-space:nowrap}
+table.ck .chip{margin:0 6px 0 0;min-height:38px}
+table.ck .in{height:40px;text-align:left;text-align-last:auto}
+table.ck tr.grp td{font-size:12.5px;font-weight:800;color:var(--gold);padding-top:12px;letter-spacing:.04em}
+/* photos */
+.photos{display:flex;gap:14px}
+.ph-col{display:flex;flex-direction:column;gap:8px}
+.ph-lab{font-size:14px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:7px}
+.ph-lab i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.ph{position:relative;height:330px;border:2px dashed #B5BFCA;border-radius:14px;background:#FAFBFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8D98A6;overflow:hidden;text-align:center;font-size:14px}
+.ph.has{border-style:solid;border-color:var(--line);background:#0E1520}
+.ph img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.ph svg{width:34px;height:34px}
+.ph-btns{display:flex;gap:8px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;font-size:100px;cursor:pointer}
+/* bv/acc */
+table.bv td,table.acc td{padding:8px 6px}
+table.bv .chip,table.acc .chip{margin-bottom:0;margin-right:6px;min-height:38px}
+table.bv td.dl,table.acc td.dl{text-align:left;font-weight:800;color:var(--navy);white-space:nowrap}
+table.bv td.dl small,table.acc td.dl small{font-weight:500;color:var(--muted);font-size:12px;margin-left:4px}
+.norm{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.kc{display:flex;gap:6px;align-items:center;justify-content:center}
+.kc .in{width:96px}.kc input.in{width:70px}
+/* foot */
+.foot{display:flex;gap:12px;justify-content:space-between;margin-top:8px}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(14,22,36,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.dlg{background:#fff;border-radius:20px;padding:24px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 8px;font-size:20px;color:var(--navy)}
+.dlg p{margin:0 0 16px;color:#4A5563;line-height:1.6;font-size:15px}
+.dlg .row-btns{justify-content:flex-end;margin-top:8px}
+.img-mask{background:rgba(5,8,14,.94);padding:0;flex-direction:column}
+.img-mask img{max-width:100vw;max-height:calc(100vh - 80px);object-fit:contain}
+.img-mask .btn{margin-top:14px}
+/* pin */
+.pinmask{background:rgba(14,22,36,.86)}
+.pin{width:min(360px,100%);text-align:center;color:#fff}
+.pin h3{font-size:22px;margin:0 0 6px}
+.pin p{color:#C3CCD7;margin:0 0 20px;min-height:22px;font-size:15px}
+.pin p.err{color:#F3B3AC}
+.dots{display:flex;gap:16px;justify-content:center;margin-bottom:26px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #C9D3DF}
+.dots i.on{background:#fff;border-color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:16px;justify-content:center}
+.pad button{width:80px;height:80px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:30px;font-weight:600}
+.pad button:active{background:rgba(255,255,255,.3)}
+.pad button.ghost{background:transparent;font-size:16px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+/* lock / hero */
+.lock-bg{min-height:100vh;background:radial-gradient(circle at 50% 30%,#2A4160,#17263B 70%);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;color:#fff;text-align:center}
+.lock-brand svg{width:64px;height:64px}
+.lock-brand h1{margin:10px 0 2px;font-size:22px}
+.lock-brand p{margin:0;color:#C3CCD7;font-size:14px}
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.hero{max-width:560px;width:100%;padding:30px}
+.hero h1{margin:6px 0 10px;color:var(--navy);font-size:26px}
+.hero .logo svg{width:56px;height:56px}
+.hero p{line-height:1.7;color:#4A5563}
+.steps{padding-left:22px;line-height:1.9;color:var(--ink);font-weight:600}
+.warn-txt{background:var(--gold-soft);border-radius:12px;padding:12px 14px;color:#7A5A2A;font-size:14.5px;line-height:1.6}
+/* kiosk */
+.k-top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:16px}
+.k-top .brand{font-weight:800;color:var(--navy);font-size:17px;white-space:nowrap}
+.k-top .brand small{display:block;font-size:10.5px;letter-spacing:.26em;color:var(--gold)}
+.k-prog{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.k-prog i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.k-step{font-weight:800;color:var(--muted);font-size:14px;white-space:nowrap}
+.kiosk .wrap{max-width:920px}
+.kiosk h1.kq{font-size:27px;color:var(--navy);margin:6px 0 6px}
+.kiosk p.kd{color:var(--muted);margin:0 0 18px;font-size:15.5px}
+.kiosk .chip{min-height:52px;font-size:17px;padding:0 20px}
+.kiosk .qrow{grid-template-columns:180px 1fr}
+.kiosk .qrow>.ql{font-size:16.5px;padding-top:13px}
+.kiosk .in{height:54px;font-size:18px}
+.kiosk .f>label{font-size:14.5px}
+.k-nav{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom));display:flex;gap:12px;background:linear-gradient(rgba(243,245,248,0),var(--bg) 35%)}
+.k-nav .btn{flex:1;min-height:62px;font-size:19px;border-radius:16px}
+.consent{border:2px solid var(--navy);border-radius:16px;padding:18px;background:#fff}
+.consent table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 12px}
+.consent th{text-align:left;color:var(--gold);width:84px;vertical-align:top;padding:7px 0;white-space:nowrap}
+.consent td{padding:7px 0;line-height:1.55;border-bottom:1px dashed var(--line);color:#3F4A57}
+.ag{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.ag .tag{font-size:12px;font-weight:800;color:#fff;border-radius:6px;padding:3px 8px}
+.ag .tag.req{background:var(--r)}.ag .tag.opt{background:#8D98A6}
+.ag .t{flex:1;font-weight:800;font-size:16px;min-width:200px}
+.ag .chip{margin-bottom:0}
+.sig-wrap{position:relative}
+.sig{width:100%;height:190px;border:2px dashed var(--line2);border-radius:14px;background:#fff;touch-action:none;display:block}
+.sig-wrap .btn{position:absolute;right:10px;top:10px}
+.sig-ph{position:absolute;left:0;right:0;top:80px;text-align:center;color:#B5BFCA;pointer-events:none;font-size:16px}
+.done{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.done .ok{width:96px;height:96px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.done .ok svg{width:52px;height:52px}
+.done h1{font-size:30px;color:var(--navy);margin:14px 0 0}
+.done p{color:var(--muted);font-size:18px;margin:0 0 24px}
+.staff-btn{background:transparent;border:1.5px solid var(--line2);border-radius:10px;height:40px;padding:0 12px;font-weight:700;color:var(--muted);font-size:14px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,38,59,.94);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.sig-img{max-width:320px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qsum .kv>span{width:110px}
+details.qs summary{cursor:pointer;font-weight:800;color:var(--navy);list-style:none;display:flex;align-items:center;gap:8px}
+details.qs summary::-webkit-details-marker{display:none}
+details.qs summary .sp{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const VERSION = '1.0.0';
+const app = document.getElementById('app');
+const modalEl = document.getElementById('modal');
+const toastEl = document.getElementById('toast');
+
+/* ───────── utils ───────── */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const pad2 = n => String(n).padStart(2, '0');
+const nowISO = () => new Date().toISOString();
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const fmtDate = s => { if (!s) return ''; const d = s.length <= 10 ? new Date(s + 'T00:00:00') : new Date(s); if (isNaN(d)) return ''; return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`; };
+const fmtTime = s => { const d = new Date(s); return isNaN(d) ? '' : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const digits = s => String(s || '').replace(/\D/g, '');
+const fmtPhone = s => { const d = digits(s); if (d.length === 11) return `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`; if (d.length === 10) return `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`; return s || ''; };
+const maskPhone = s => { const d = digits(s); return d.length >= 8 ? `${d.slice(0,3)}-****-${d.slice(-4)}` : (s || ''); };
+const ageOf = b => { if (!b) return null; const d = new Date(b + 'T00:00:00'); if (isNaN(d)) return null; const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return a; };
+const getP = (o, p) => p.split('.').reduce((a, k) => a == null ? undefined : a[k], o);
+const setP = (o, p, v) => { const ks = p.split('.'); let c = o; for (let i = 0; i < ks.length - 1; i++) { if (c[ks[i]] == null || typeof c[ks[i]] !== 'object') c[ks[i]] = {}; c = c[ks[i]]; } c[ks[ks.length - 1]] = v; };
+const has = v => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length);
+const fmtSE = v => { if (v == null || isNaN(v)) return '—'; const n = +v; if (Math.abs(n) < 1e-9) return '0.00'; const e8 = Math.abs(n * 8 - Math.round(n * 8)) < 1e-9; return (n > 0 ? '+' : '') + (e8 ? n.toFixed(3).replace(/0$/, '') : n.toFixed(2)); };
+const fmtD = v => { if (v === '' || v == null || isNaN(+v)) return ''; const n = Math.round(+v * 100) / 100; if (n === 0) return '0.00'; return (n > 0 ? '+' : '') + n.toFixed(2); };
+const range = (from, to, step) => { const out = [], n = Math.round((to - from) / step); for (let i = 0; i <= n; i++) out.push(+(from + i * step).toFixed(2)); return out; };
+const opts = vals => vals.map(v => { const s = fmtD(v); return `<option value="${s}">${s}</option>`; }).join('');
+const OPT = {
+  sph: `<option value="">—</option><optgroup label="근시 (−)">${opts(range(0, -20, -0.25))}</optgroup><optgroup label="원시 (+)">${opts(range(0.25, 10, 0.25))}</optgroup>`,
+  cyl: `<option value="">—</option>${opts(range(0, -8, -0.25))}`,
+  add: `<option value="">—</option>${opts(range(0.75, 3.5, 0.25))}`,
+  lag: `<option value="">—</option>${opts(range(-1, 2.5, 0.25))}`,
+  nra: `<option value="">—</option>${opts(range(0.25, 4, 0.25))}`,
+  pra: `<option value="">—</option>${opts(range(-0.25, -6, -0.25))}`,
+  va: '<option value="">—</option>' + ['0.02','0.05','0.1','0.15','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0','1.2','1.5','2.0'].map(v => `<option>${v}</option>`).join(''),
+};
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  logo: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#17263B"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="32" cy="32" r="7.5" fill="none" stroke="#A8834C" stroke-width="3.2"/><circle cx="32" cy="32" r="2.4" fill="#A8834C"/></svg>',
+};
+
+/* ───────── IndexedDB ───────── */
+const STORES = ['customers', 'questionnaires', 'exams', 'photos', 'meta'];
+const P = rq => new Promise((res, rej) => { rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const rq = indexedDB.open('optolog', 1);
+      rq.onupgradeneeded = () => { const d = rq.result; STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+      rq.onsuccess = () => { this.db = rq.result; res(); };
+      rq.onerror = () => rej(rq.error);
+      rq.onblocked = () => rej(new Error('blocked'));
+    });
+  },
+  os(store, mode = 'readonly') { return this.db.transaction(store, mode).objectStore(store); },
+  get(s, id) { return P(this.os(s).get(id)); },
+  all(s) { return P(this.os(s).getAll()); },
+  put(s, o) { return P(this.os(s, 'readwrite').put(o)); },
+  del(s, id) { return P(this.os(s, 'readwrite').delete(id)); },
+  clear(s) { return P(this.os(s, 'readwrite').clear()); },
+};
+
+/* ───────── state ───────── */
+const S = { settings: null, view: null, params: {}, unlocked: false, kiosk: false, resume: null, search: '', limit: 60, urls: [], exam: null, q: null, qStep: 0, cedit: null };
+let B = { doc: null, onChange: null };
+const VIEWS = {}, ACT = {}, CALC = {}, SHOW = {};
+
+/* ───────── UI helpers ───────── */
+let toastT;
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); }
+function closeModal() { modalEl.innerHTML = ''; modalEl.onclick = null; }
+function dialog({ title, msg = '', buttons }) {
+  return new Promise(res => {
+    modalEl.innerHTML = `<div class="mask"><div class="dlg"><h3>${title}</h3>${msg ? `<p>${msg}</p>` : ''}<div class="row-btns">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.label}</button>`).join('')}</div></div></div>`;
+    modalEl.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const v = buttons[+b.dataset.i].value; closeModal(); res(v); };
+  });
+}
+const confirmDlg = (title, msg, ok = '확인', danger = false) => dialog({ title, msg, buttons: [{ label: '취소', value: false }, { label: ok, value: true, cls: danger ? 'danger' : 'pri' }] });
+const alertDlg = (title, msg) => dialog({ title, msg, buttons: [{ label: '확인', value: true, cls: 'pri' }] });
+
+function pinPad({ title, sub = '', err = false, cancel = true }) {
+  return new Promise(res => {
+    let v = '';
+    const draw = (shake) => {
+      modalEl.innerHTML = `<div class="mask pinmask"><div class="pin ${shake ? 'shake' : ''}"><h3>${title}</h3><p class="${err ? 'err' : ''}">${sub}</p>
+        <div class="dots">${[0,1,2,3].map(i => `<i class="${i < v.length ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join('')}
+        <button class="ghost" data-k="${cancel ? 'x' : ''}">${cancel ? '취소' : ''}</button><button data-k="0">0</button><button class="ghost" data-k="del">지우기</button></div></div></div>`;
+    };
+    draw(err);
+    modalEl.onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+      if (k === 'x') { closeModal(); return res(null); }
+      if (k === 'del') { v = v.slice(0, -1); err = false; return draw(); }
+      if (!/^\d$/.test(k)) return;
+      v += k; draw();
+      if (v.length === 4) { const out = v; setTimeout(() => { closeModal(); res(out); }, 120); }
+    };
+  });
+}
+async function hashPin(pin, salt) {
+  const data = new TextEncoder().encode(salt + ':' + pin);
+  if (self.crypto && crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', data); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  let h = 2166136261; for (const b of data) { h ^= b; h = Math.imul(h, 16777619) >>> 0; } return 'f' + h.toString(16);
+}
+let pinFails = 0, pinLockUntil = 0;
+async function requirePin(title, cancel = true) {
+  let sub = '관리자 PIN 4자리', err = false;
+  for (;;) {
+    if (Date.now() < pinLockUntil) { sub = `잠시 후 다시 시도하세요 (${Math.ceil((pinLockUntil - Date.now()) / 1000)}초)`; err = true; }
+    const pin = await pinPad({ title, sub, err, cancel });
+    if (pin === null) return false;
+    if (Date.now() < pinLockUntil) continue;
+    if (await hashPin(pin, S.settings.salt) === S.settings.pinHash) { pinFails = 0; return true; }
+    pinFails++; err = true;
+    if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; sub = '5회 틀렸습니다. 30초 후 다시 시도하세요'; }
+    else sub = `PIN이 맞지 않습니다 (${pinFails}/5)`;
+  }
+}
+
+/* binding helpers */
+const chip = (path, val, label, mode = 'single', cls = '') => `<button type="button" class="chip ${cls}" data-bind="${path}" data-val="${esc(val)}" data-mode="${mode}">${label ?? esc(val)}</button>`;
+const chips = (path, vals, mode = 'single', cls = '') => `<div class="chips">${vals.map(v => Array.isArray(v) ? chip(path, v[0], v[1], mode, cls) : chip(path, v, esc(v), mode, cls)).join('')}</div>`;
+const inp = (path, attrs = '') => `<input class="in" data-bind="${path}" ${attrs}>`;
+const sel = (path, o, attrs = '') => `<select class="in" data-bind="${path}" ${attrs}>${o}</select>`;
+const ta = (path, ph = '', rows = 4) => `<textarea class="in" data-bind="${path}" rows="${rows}" placeholder="${esc(ph)}"></textarea>`;
+const qrow = (label, body, sub = '') => `<div class="qrow"><div class="ql">${label}${sub ? `<small>${sub}</small>` : ''}</div><div>${body}</div></div>`;
+const fld = (label, body, cls = '') => `<div class="f ${cls}"><label>${label}</label>${body}</div>`;
+const secH = (no, title, en, right = '') => `<div class="sec-h">${no ? `<span class="no">${no}</span>` : ''}<h2>${title}</h2><span class="en">${en}</span><span class="sp"></span>${right}</div>`;
+const stars = path => `<div class="chips">${[1,2,3,4,5].map(n => chip(path, String(n), '★', 'star', 'star')).join('')}</div>`;
+
+function chipOn(el, v) {
+  const mode = el.dataset.mode || 'single', val = el.dataset.val;
+  if (mode === 'multi') return Array.isArray(v) && v.includes(val);
+  if (mode === 'bool') return !!v;
+  if (mode === 'star') return has(v) && +val <= +v;
+  return v === val;
+}
+function hydrate(root, doc) {
+  root.querySelectorAll('[data-bind]').forEach(el => {
+    const v = getP(doc, el.dataset.bind);
+    if (el.classList.contains('chip')) el.classList.toggle('on', chipOn(el, v));
+    else if (document.activeElement !== el) el.value = v == null ? '' : v;
+  });
+  refresh(root, doc);
+}
+function refresh(root, doc) {
+  root.querySelectorAll('[data-show]').forEach(el => {
+    const p = el.dataset.show; let ok;
+    if (p.startsWith('fn:')) ok = !!SHOW[p.slice(3)](doc);
+    else if (p.includes('=')) { const [k, val] = p.split('='); const v = getP(doc, k); ok = Array.isArray(v) ? v.includes(val) : v === val; }
+    else ok = !!getP(doc, p);
+    el.hidden = !ok;
+  });
+  root.querySelectorAll('[data-calc]').forEach(el => { const [name, ...args] = el.dataset.calc.split(':'); const f = CALC[name]; if (f) el.innerHTML = f(doc, ...args); });
+}
+function changed() { refresh(app, B.doc); if (B.onChange) B.onChange(); }
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip[data-bind]');
+  if (c && B.doc && app.contains(c)) {
+    const p = c.dataset.bind, mode = c.dataset.mode || 'single', val = c.dataset.val; let cur = getP(B.doc, p);
+    if (mode === 'multi') {
+      cur = Array.isArray(cur) ? cur.slice() : [];
+      const i = cur.indexOf(val);
+      if (i >= 0) cur.splice(i, 1);
+      else if (val === '없음') cur = ['없음'];
+      else { cur = cur.filter(x => x !== '없음'); cur.push(val); }
+      setP(B.doc, p, cur);
+    } else if (mode === 'bool') setP(B.doc, p, !cur);
+    else setP(B.doc, p, cur === val ? '' : val);
+    const nv = getP(B.doc, p);
+    app.querySelectorAll('.chip[data-bind]').forEach(el => { if (el.dataset.bind === p) el.classList.toggle('on', chipOn(el, nv)); });
+    changed(); return;
+  }
+  const a = e.target.closest('[data-act]');
+  if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a, e); }
+});
+function onField(e) {
+  const el = e.target;
+  if (el.id === 'q-search') { S.search = el.value; renderCustList(); return; }
+  if (!el.dataset || !el.dataset.bind || !B.doc || el.classList.contains('chip') || !app.contains(el)) return;
+  setP(B.doc, el.dataset.bind, el.value); changed();
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', onField);
+
+/* ───────── navigation ───────── */
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const NEED_UNLOCK = new Set(['home', 'customer', 'exam', 'qview', 'settings', 'cedit']);
+async function go(view, params = {}) {
+  await flush();
+  if (NEED_UNLOCK.has(view) && !S.unlocked) { S.resume = { view, params }; view = 'lock'; params = {}; }
+  S.urls.forEach(u => URL.revokeObjectURL(u)); S.urls = [];
+  S.view = view; S.params = params; B = { doc: null, onChange: null };
+  window.scrollTo(0, 0);
+  try { await VIEWS[view](params); }
+  catch (err) { console.error(err); app.innerHTML = `<div class="wrap"><div class="card"><h2>오류가 발생했습니다</h2><p class="muted">${esc(err.message || err)}</p><button class="btn pri" data-act="home">처음으로</button></div></div>`; }
+}
+ACT.home = () => go('home');
+const browserFlag = () => isStandalone() ? '' : '<div class="browser-flag">브라우저 모드 · 이 화면의 기록은 홈 화면 앱과 따로 저장됩니다</div>';
+const topBar = (title, sub = '', left = '', right = '') => `${browserFlag()}<div class="top">${left}<div class="ttl">${sub ? `<small>${esc(sub)}</small>` : ''}${esc(title)}</div>${right}</div>`;
+const backBtn = (act, label = '뒤로') => `<button class="tb back" data-act="${act}">${ICON.back}${label}</button>`;
+
+/* ───────── autosave ───────── */
+let saveTimer = null, savePending = null;
+function scheduleSave(store, getDoc) {
+  savePending = { store, getDoc };
+  setSaveSt('저장 중…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
+}
+async function flush() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!savePending) return;
+  const { store, getDoc } = savePending; savePending = null;
+  const d = getDoc(); if (!d) return;
+  d.updatedAt = nowISO();
+  try { await DB.put(store, d); setSaveSt('저장됨 ' + fmtTime(d.updatedAt)); }
+  catch (err) { console.error(err); setSaveSt('저장 실패'); toast('저장에 실패했습니다. 저장 공간을 확인해 주세요'); }
+}
+function setSaveSt(t) { const el = document.getElementById('save-st'); if (el) el.textContent = t; }
+
+/* ───────── idle lock ───────── */
+let lastAct = Date.now();
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, true));
+setInterval(() => { if (S.unlocked && !S.kiosk && S.settings && Date.now() - lastAct > (S.settings.lockMin || 5) * 60000) lockNow(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (S.unlocked && !S.kiosk) lockNow(); } });
+async function lockNow() {
+  await flush();
+  if (!S.unlocked) return;
+  S.unlocked = false; S.resume = { view: S.view, params: S.params }; closeModal(); go('lock');
+}
+ACT.lock = () => lockNow();
+
+/* ───────── data helpers ───────── */
+async function loadAll() { const [cs, qs, es] = await Promise.all([DB.all('customers'), DB.all('questionnaires'), DB.all('exams')]); return { cs, qs, es }; }
+const examKey = e => (e.date || '') + (e.createdAt || '');
+const byExamDesc = (a, b) => examKey(b).localeCompare(examKey(a));
+const finalOf = e => e && e.rx && e.rx.final;
+const hasRx = r => r && ((r.R && has(r.R.sph)) || (r.L && has(r.L.sph)));
+const se = x => (x && has(x.sph)) ? (+x.sph) + (has(x.cyl) ? (+x.cyl) / 2 : 0) : null;
+const rxShort = x => { if (!x || !has(x.sph)) return '—'; let s = fmtD(x.sph); if (has(x.cyl) && +x.cyl !== 0) s += ` ${fmtD(x.cyl)}×${x.ax || '?'}`; if (has(x.va)) s += ` (${x.va})`; return s; };
+function lastVisitMap(qs, es) {
+  const m = {};
+  const bump = (id, d) => { if (id && d && (!m[id] || d > m[id])) m[id] = d; };
+  qs.forEach(q => bump(q.customerId, (q.createdAt || '').slice(0, 10)));
+  es.forEach(e => bump(e.customerId, e.date));
+  return m;
+}
+const daysSince = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null;
+
+/* ───────── install / setup / lock ───────── */
+VIEWS.install = () => {
+  app.innerHTML = `<div class="center-screen"><div class="card hero">
+    <div class="logo">${ICON.logo}</div><h1>검안 고객관리</h1>
+    <p>이 앱은 <b>홈 화면에 추가한 아이콘</b>으로 실행해야 기록이 안전하게 저장됩니다.</p>
+    <ol class="steps"><li>사파리 주소창 옆의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다</li><li>홈 화면에 생긴 <b>검안관리</b> 아이콘으로 실행합니다</li></ol>
+    <p class="warn-txt">사파리에서 입력한 기록은 홈 화면 앱과 <b>따로 저장</b>되어 앱에서 보이지 않습니다. 실제 고객 기록은 꼭 앱 아이콘으로 실행해서 입력하세요.</p>
+    <div class="row-btns" style="margin-top:18px"><button class="btn" data-act="browserOk">브라우저에서 계속 (미리보기용)</button></div></div></div>`;
+};
+ACT.browserOk = () => { try { sessionStorage.setItem('browserOk', '1'); } catch (e) {} boot2(); };
+
+VIEWS.setup = () => {
+  const d = { storeName: '' }; B = { doc: d, onChange: null };
+  app.innerHTML = `<div class="center-screen"><div class="card hero">
+    <div class="logo">${ICON.logo}</div><h1>처음 설정</h1>
+    <p>매장 이름과 관리자 PIN을 정하면 바로 사용할 수 있습니다. 모든 기록은 <b>이 아이패드 안에만</b> 저장됩니다.</p>
+    ${fld('매장명', inp('storeName', 'placeholder="예: ○○안경원" autocomplete="off"'))}
+    <p class="hint">다음 단계에서 숫자 4자리 관리자 PIN을 정합니다. 고객 문진표 화면에서 나올 때와 잠금을 풀 때 사용합니다.</p>
+    <div class="row-btns" style="margin-top:14px"><button class="btn pri big" style="flex:1" data-act="setupGo">PIN 설정하고 시작하기</button></div></div></div>`;
+  hydrate(app, d);
+};
+ACT.setupGo = async () => {
+  const name = (B.doc.storeName || '').trim();
+  if (!name) return toast('매장명을 입력해 주세요');
+  const p1 = await pinPad({ title: '관리자 PIN 설정', sub: '숫자 4자리를 입력하세요' }); if (!p1) return;
+  const p2 = await pinPad({ title: 'PIN 확인', sub: '한 번 더 입력하세요' }); if (!p2) return;
+  if (p1 !== p2) return alertDlg('PIN이 일치하지 않습니다', '다시 설정해 주세요.');
+  const salt = uid();
+  S.settings = { id: 'settings', storeName: name, salt, pinHash: await hashPin(p1, salt), lockMin: 5, retention: '5', lastBackupAt: null, createdAt: nowISO() };
+  await DB.put('meta', S.settings);
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  S.unlocked = true; go('home');
+};
+
+VIEWS.lock = async () => {
+  app.innerHTML = `<div class="lock-bg"><div class="lock-brand">${ICON.logo}<h1>${esc(S.settings.storeName)}</h1><p>검안 고객관리</p></div></div>`;
+  const ok = await requirePin('잠금 해제', false);
+  if (ok) { S.unlocked = true; const r = S.resume || { view: 'home', params: {} }; S.resume = null; go(r.view, r.params); }
+};
+
+/* ───────── home ───────── */
+let HOME = null;
+VIEWS.home = async () => {
+  const { cs, qs, es } = await loadAll();
+  const lv = lastVisitMap(qs, es);
+  const today = todayStr(), month = today.slice(0, 7);
+  const in14 = ymd(new Date(Date.now() + 14 * 86400000));
+  const todayQ = qs.filter(q => (q.createdAt || '').slice(0, 10) === today).length;
+  const monthEx = es.filter(e => (e.date || '').slice(0, 7) === month).length;
+  const recall = es.filter(e => e.follow && has(e.follow.revisit) && !e.follow.done && e.follow.revisit <= in14).sort((a, b) => a.follow.revisit.localeCompare(b.follow.revisit));
+  const cmap = Object.fromEntries(cs.map(c => [c.id, c]));
+  const recent3 = ymd(new Date(Date.now() - 3 * 86400000));
+  const pending = qs.filter(q => (q.createdAt || '').slice(0, 10) >= recent3 && !es.some(e => e.customerId === q.customerId && (e.date || '') >= (q.createdAt || '').slice(0, 10)))
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  HOME = { cs, lv };
+  const bd = daysSince(S.settings.lastBackupAt);
+  const banner = S.settings.lastBackupAt == null
+    ? `<div class="banner red">아직 백업한 적이 없습니다. 기록이 쌓이기 전에 백업 파일을 만들어 두세요.<span class="sp"></span><button class="btn sm danger" data-act="backup">지금 백업</button></div>`
+    : bd >= 7 ? `<div class="banner warn">마지막 백업 ${bd}일 전 · 주 1회 백업을 권장합니다<span class="sp"></span><button class="btn sm" data-act="backup">지금 백업</button></div>` : '';
+  const li = (c, right, extra = '') => `<div class="li" data-act="openC" data-id="${c.id}"><div class="av">${esc((c.name || '?').slice(0, 1))}</div><div class="main"><div class="nm">${esc(c.name)} ${extra}</div><div class="sub">${[ageOf(c.birth) != null ? ageOf(c.birth) + '세' : '', c.sex, maskPhone(c.phone)].filter(Boolean).join(' · ')}</div></div><div class="rt">${right}</div></div>`;
+  app.innerHTML = topBar('검안 고객관리', S.settings.storeName, '', `<button class="tb" data-act="settings">${ICON.gear}설정</button><button class="tb" data-act="lock">${ICON.lock}잠금</button>`) + `
+  <div class="wrap">
+    ${banner}
+    <div class="grid g2" style="margin-bottom:16px">
+      <button class="btn gold big" data-act="kiosk">${ICON.doc}고객 문진표 시작</button>
+      <button class="btn pri big" data-act="newC">${ICON.plus}새 고객 등록</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>전체 고객</span><b>${cs.length}<small>명</small></b></div>
+      <div class="stat"><span>이번 달 검안</span><b>${monthEx}<small>건</small></b></div>
+      <div class="stat"><span>오늘 문진표</span><b>${todayQ}<small>건</small></b></div>
+      <div class="stat gold"><span>재방문 예정 (2주)</span><b>${recall.length}<small>명</small></b></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">${secH('', '검안 대기', 'WAITING', `<span class="bdg gold">${pending.length}</span>`)}
+        ${pending.length ? pending.slice(0, 8).map(q => cmap[q.customerId] ? li(cmap[q.customerId], `문진표 ${fmtTime(q.createdAt)}<br>${fmtDate(q.createdAt)}`) : '').join('') : '<div class="empty">문진표를 작성하고 검안 전인 고객이 여기에 표시됩니다</div>'}
+      </div>
+      <div class="card">${secH('', '재방문 예정', 'RECALL', `<span class="bdg gold">${recall.length}</span>`)}
+        ${recall.length ? recall.slice(0, 8).map(e => cmap[e.customerId] ? li(cmap[e.customerId], `<b style="color:${e.follow.revisit < today ? 'var(--r)' : 'var(--navy)'}">${fmtDate(e.follow.revisit)}</b><br>${e.follow.revisit < today ? '지남' : '예정'}`) : '').join('') : '<div class="empty">검안일지에서 재방문 예정일을 정하면 표시됩니다</div>'}
+      </div>
+    </div>
+    <div class="card">${secH('', '고객 찾기', 'CUSTOMERS', `<span class="muted" style="font-size:13px">이름 · 전화번호 일부 · 생년월일</span>`)}
+      <div class="search">${ICON.search}<input id="q-search" class="in" type="search" placeholder="예: 홍길동, 5678" value="${esc(S.search)}" autocomplete="off"></div>
+      <div id="clist"></div>
+    </div>
+  </div>`;
+  renderCustList();
+};
+function renderCustList() {
+  const el = document.getElementById('clist'); if (!el || !HOME) return;
+  const q = S.search.trim(), qd = digits(q);
+  let list = HOME.cs.slice();
+  if (q) list = list.filter(c => (c.name || '').includes(q) || (qd.length >= 3 && digits(c.phone).includes(qd)) || (qd.length >= 4 && digits(c.birth).includes(qd)));
+  list.sort((a, b) => (HOME.lv[b.id] || b.createdAt || '').localeCompare(HOME.lv[a.id] || a.createdAt || ''));
+  const shown = list.slice(0, S.limit);
+  el.innerHTML = shown.length ? shown.map(c => `<div class="li" data-act="openC" data-id="${c.id}"><div class="av">${esc((c.name || '?').slice(0, 1))}</div><div class="main"><div class="nm">${esc(c.name)}</div><div class="sub">${[ageOf(c.birth) != null ? ageOf(c.birth) + '세' : '', c.sex, maskPhone(c.phone)].filter(Boolean).join(' · ')}</div></div><div class="rt">최근 방문<br>${fmtDate(HOME.lv[c.id] || c.createdAt) || '—'}</div></div>`).join('')
+    + (list.length > shown.length ? `<div class="row-btns" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="more">더 보기 (${list.length - shown.length}명)</button></div>` : '')
+    : `<div class="empty">${q ? '검색 결과가 없습니다' : '아직 등록된 고객이 없습니다. 문진표를 받거나 새 고객을 등록하세요'}</div>`;
+}
+ACT.more = () => { S.limit += 60; renderCustList(); };
+ACT.openC = a => go('customer', { id: a.dataset.id });
+ACT.settings = () => go('settings');
+
+/* ───────── customer ───────── */
+VIEWS.customer = async ({ id }) => {
+  const c = await DB.get('customers', id); if (!c) return go('home');
+  const [qsAll, esAll] = await Promise.all([DB.all('questionnaires'), DB.all('exams')]);
+  const qs = qsAll.filter(q => q.customerId === id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const es = esAll.filter(e => e.customerId === id).sort(byExamDesc);
+  const age = ageOf(c.birth);
+  const q = qs[0];
+  const hist = es.filter(e => hasRx(finalOf(e))).slice().reverse();
+  let histRows = '';
+  hist.forEach((e, i) => {
+    const f = finalOf(e), prev = i > 0 ? finalOf(hist[i - 1]) : null;
+    const seR = se(f.R), seL = se(f.L);
+    const d = (cur, p) => (cur != null && p != null) ? fmtSE(cur - p) : '';
+    const months = i > 0 ? Math.round((new Date(e.date) - new Date(hist[i - 1].date)) / (30.44 * 86400000)) : null;
+    const dR = prev ? d(seR, se(prev.R)) : '', dL = prev ? d(seL, se(prev.L)) : '';
+    const colr = v => v && v.startsWith('-') && v !== '-0.00' ? 'color:var(--r);font-weight:800' : '';
+    histRows += `<tr><td>${fmtDate(e.date)}</td><td class="gs">${rxShort(f.R)}</td><td>${rxShort(f.L)}</td><td class="gs">${fmtSE(seR)}</td><td>${fmtSE(seL)}</td>
+      <td class="gs" style="${colr(dR)}">${dR || '—'}</td><td style="${colr(dL)}">${dL || '—'}</td><td>${months != null ? months + '개월' : '—'}</td></tr>`;
+  });
+  app.innerHTML = topBar(c.name, '고객 상세', backBtn('home', '목록'), `<button class="tb" data-act="editC" data-id="${c.id}">정보 수정</button><button class="tb" data-act="lock">${ICON.lock}잠금</button>`) + `
+  <div class="wrap">
+    <div class="card">
+      <div class="c-head"><div class="av">${esc(c.name.slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name)}</h1>
+        <div class="meta">${[age != null ? `만 ${age}세` : '', c.sex, fmtPhone(c.phone), c.birth ? fmtDate(c.birth) + ' 생' : ''].filter(Boolean).join(' · ')}</div>
+        <div style="margin-top:6px">${c.job ? `<span class="bdg">${esc(c.job)}</span>` : ''}${c.source ? `<span class="bdg blue">${esc(c.source)}</span>` : ''}${c.marketing ? '<span class="bdg ok">문자 수신 동의</span>' : ''}${healthBadges(latestHealthQ(qs))}</div></div>
+        <button class="btn gold big" data-act="newExam" data-id="${c.id}">${ICON.plus}새 검안일지</button></div>
+      ${c.memo ? `<div class="calc-line" style="margin-top:14px">📌 ${esc(c.memo)}</div>` : ''}
+    </div>
+    <div class="card">${secH('', '처방 변화', 'Rx HISTORY', `<span class="muted" style="font-size:13px">최종 처방 기준 · SE = 구면 + 원주/2</span>`)}
+      ${hist.length ? `<div class="tw"><table class="t hist"><thead><tr><th>검안일</th><th class="R gs">R 최종 처방</th><th class="L">L 최종 처방</th><th class="gs">SE R</th><th>SE L</th><th class="gs">ΔSE R</th><th>ΔSE L</th><th>간격</th></tr></thead><tbody>${histRows}</tbody></table></div>
+        ${hist.length >= 2 ? `<div class="hint">ΔSE는 직전 검안 대비 변화입니다. 빨간색은 근시 쪽(−)으로 변한 값입니다.</div>` : '<div class="hint">검안이 2회 이상 쌓이면 변화량이 자동으로 계산됩니다.</div>'}`
+        : '<div class="empty">최종 처방이 입력된 검안일지가 없습니다</div>'}
+    </div>
+    <div class="grid g2">
+      <div class="card">${secH('', '최근 문진표', 'QUESTIONNAIRE', q ? `<button class="btn sm" data-act="openQ" data-id="${q.id}">전체 보기</button>` : '')}
+        ${q ? `<div class="muted" style="font-size:13px;margin-bottom:6px">${fmtDate(q.createdAt)} ${fmtTime(q.createdAt)} 작성</div>${qSummary(q)}` : '<div class="empty">작성한 문진표가 없습니다</div>'}
+        ${qs.length > 1 ? `<h3 class="sub">이전 문진표</h3>${qs.slice(1).map(x => `<div class="li" data-act="openQ" data-id="${x.id}"><div class="main"><div class="nm" style="font-size:15px">${fmtDate(x.createdAt)}</div><div class="sub">${esc((x.symptoms || []).join(', ') || '증상 응답 없음')}</div></div><div class="rt">보기 ›</div></div>`).join('')}` : ''}
+      </div>
+      <div class="card">${secH('', '검안 기록', 'EXAMS', `<span class="bdg">${es.length}건</span>`)}
+        ${es.length ? es.map(e => `<div class="li" data-act="openExam" data-id="${e.id}"><div class="main"><div class="nm" style="font-size:15.5px">${fmtDate(e.date)} ${e.examiner ? `<span class="muted" style="font-weight:600;font-size:13px">· ${esc(e.examiner)}</span>` : ''}</div>
+          <div class="sub">R ${rxShort(finalOf(e) && finalOf(e).R)} / L ${rxShort(finalOf(e) && finalOf(e).L)}</div>
+          <div>${(e.decision && e.decision.type || []).map(t => `<span class="bdg">${esc(t)}</span>`).join('')}${e.follow && e.follow.revisit && !e.follow.done ? `<span class="bdg gold">재방문 ${fmtDate(e.follow.revisit)}</span>` : ''}</div></div><div class="rt">열기 ›</div></div>`).join('') : '<div class="empty">아직 검안 기록이 없습니다</div>'}
+      </div>
+    </div>
+  </div>`;
+};
+const latestHealthQ = qs => qs.find(x => x.health && ['disease', 'surgery', 'systemic'].some(k => (x.health[k] || []).some(v => v !== '없음'))) || null;
+function healthBadges(q) {
+  if (!q || !q.health) return '';
+  const out = [];
+  ['disease', 'surgery', 'systemic'].forEach(k => (q.health[k] || []).forEach(v => { if (v !== '없음') out.push(v === '기타' ? (q.health[k + 'Etc'] || '기타') : v); }));
+  return out.map(v => `<span class="bdg red">${esc(v)}</span>`).join('');
+}
+function qSummary(q) {
+  const rows = [];
+  const add = (k, v, red) => { if (has(v)) rows.push(`<div class="kv"><span>${k}</span><b ${red ? 'style="color:var(--r)"' : ''}>${esc(Array.isArray(v) ? v.join(', ') : v)}</b></div>`); };
+  const withEtc = (arr, etc) => (arr || []).map(x => x === '기타' && etc ? `기타(${etc})` : x);
+  add('방문 목적', withEtc(q.purpose, q.purposeEtc));
+  add('불편 증상', q.symptoms); add('가장 불편할 때', q.worst);
+  if (q.wear) { add('현재 착용', q.wear.cur); add('안경 맞춘 시기', q.wear.age); add('착용 시간', q.wear.time); add('렌즈 종류', q.wear.lens); add('만족도', q.wear.satis); add('불편했던 점', q.wear.complaint); }
+  if (q.life) { add('디지털 기기', q.life.digital); add('주로 보는 거리', q.life.dist); add('운전', q.life.drive); }
+  if (q.health) {
+    const h = q.health, bad = a => (a || []).some(x => x !== '없음');
+    add('눈 질환', withEtc(h.disease, h.diseaseEtc), bad(h.disease)); add('눈 수술', withEtc(h.surgery, h.surgeryEtc), bad(h.surgery));
+    add('전신 질환', withEtc(h.systemic, h.systemicEtc), bad(h.systemic)); add('복용 약', h.meds); add('최근 안과 검진', h.lastExam);
+  }
+  if (q.kid && q.kid.on === '예') { add('자녀 학년', q.kid.grade); add('부모 근시', q.kid.parent); add('근거리 작업', q.kid.near); add('야외 활동', q.kid.out); add('근시 관리 경험', q.kid.hist); }
+  add('상담 희망', withEtc(q.want, q.wantEtc)); add('하고 싶은 말', q.message);
+  return `<div class="qsum">${rows.join('') || '<div class="empty">응답 없음</div>'}</div>`;
+}
+ACT.openExam = a => go('exam', { id: a.dataset.id });
+ACT.openQ = a => go('qview', { id: a.dataset.id });
+ACT.backC = () => go('customer', { id: S.params.cid });
+
+/* customer edit */
+ACT.newC = () => go('cedit', {});
+ACT.editC = a => go('cedit', { id: a.dataset.id });
+VIEWS.cedit = async ({ id }) => {
+  const c = id ? await DB.get('customers', id) : { id: uid(), createdAt: nowISO(), name: '', phone: '', birth: '', sex: '', job: '', source: '', memo: '', marketing: false };
+  if (!c) return go('home');
+  S.cedit = c; B = { doc: c, onChange: null };
+  app.innerHTML = topBar(id ? '고객 정보 수정' : '새 고객 등록', id ? c.name : '', backBtn(id ? 'ceditBack' : 'home', id ? '고객' : '목록'), `<button class="tb" data-act="saveC">${ICON.check}저장</button>`) + `
+  <div class="wrap" style="max-width:820px"><div class="card">
+    <div class="grid g2">${fld('성함 <b>*</b>', inp('name', 'autocomplete="off"'))}${fld('연락처 <b>*</b>', inp('phone', 'type="tel" inputmode="tel" autocomplete="off"'))}
+    ${fld('생년월일', inp('birth', 'type="date"'))}${fld('직업', inp('job', 'autocomplete="off"'))}</div>
+    ${qrow('성별', chips('sex', ['남', '여']))}
+    ${qrow('방문 계기', chips('source', QO.source))}
+    ${qrow('문자 수신', chip('marketing', '1', '정기검진·이벤트 문자 수신 동의', 'bool'))}
+    ${qrow('고객 메모', ta('memo', '특이사항, 선호 테 스타일 등', 3))}
+  </div>
+  <div class="foot">${id ? `<button class="btn danger" data-act="delC">고객 삭제</button>` : '<span></span>'}<button class="btn pri" data-act="saveC">${ICON.check}저장</button></div></div>`;
+  hydrate(app, c);
+};
+ACT.ceditBack = () => go('customer', { id: S.cedit.id });
+ACT.saveC = async () => {
+  const c = S.cedit; c.name = (c.name || '').trim();
+  if (!c.name) return toast('성함을 입력해 주세요');
+  if (digits(c.phone).length < 8) return toast('연락처를 확인해 주세요');
+  const dup = (await DB.all('customers')).find(x => x.id !== c.id && x.name.trim() === c.name && digits(x.phone) === digits(c.phone));
+  if (dup && !(await confirmDlg('같은 이름·연락처의 고객이 있습니다', `${esc(dup.name)} (${fmtPhone(dup.phone)}) 고객이 이미 등록되어 있습니다. 그래도 저장할까요?`, '저장'))) return;
+  c.updatedAt = nowISO(); await DB.put('customers', c); toast('저장했습니다'); go('customer', { id: c.id });
+};
+ACT.delC = async () => {
+  const c = S.cedit;
+  if (!(await confirmDlg('고객을 삭제할까요?', `${esc(c.name)} 고객의 정보와 문진표, 검안일지, 사진이 모두 삭제되며 되돌릴 수 없습니다.`, '삭제', true))) return;
+  const [qs, es] = await Promise.all([DB.all('questionnaires'), DB.all('exams')]);
+  for (const q of qs.filter(x => x.customerId === c.id)) await DB.del('questionnaires', q.id);
+  for (const e of es.filter(x => x.customerId === c.id)) { await delExamPhotos(e); await DB.del('exams', e.id); }
+  await DB.del('customers', c.id); toast('삭제했습니다'); go('home');
+};
+
+/* ───────── questionnaire options ───────── */
+const QO = {
+  source: ['재방문', '지인 소개', '인터넷·SNS', '지나가다'],
+  purpose: ['시력검사', '새 안경 맞춤', '렌즈만 교체', '콘택트렌즈', '선글라스·변색', '안경이 불편해서', '자녀 시력', '기타'],
+  symptoms: ['먼 곳이 흐려요', '가까운 글씨가 흐려요', '눈이 쉽게 피로해요', '두통이 자주 있어요', '물체가 겹쳐 보여요', '어지럽거나 울렁거려요', '눈부심이 심해요', '밤에 잘 안 보여요', '눈이 건조하거나 충혈돼요', '초점 바꾸는 게 느려요'],
+  worst: ['아침', '오후·저녁', '컴퓨터·휴대폰', '운전할 때'],
+  wearCur: ['안경', '콘택트렌즈', '둘 다', '없음'], wearAge: ['1년 이내', '1~2년', '2년 이상', '처음'], wearTime: ['항상', '먼 곳 볼 때', '가까운 곳 볼 때'],
+  lens: ['일반(단초점)', '누진다초점', '근시억제', '모름'], satis: ['만족', '보통', '불만족'],
+  digital: ['2시간 미만', '2~5시간', '5~8시간', '8시간 이상'], dist: ['먼 곳', '모니터 거리', '가까운 곳(책·폰)'], drive: ['자주', '가끔', '야간 운전', '안 함'], outdoor: ['많음', '보통', '적음'],
+  disease: ['없음', '백내장', '녹내장', '황반변성', '망막질환', '사시·약시', '안구건조증', '기타'], surgery: ['없음', '라식·라섹', '백내장 수술', '기타'], systemic: ['없음', '당뇨', '고혈압', '갑상선', '기타'],
+  lastExam: ['1년 이내', '1년 이상 전', '받은 적 없음'],
+  parent: ['아버지', '어머니', '없음'], kidNear: ['2시간 미만', '2~4시간', '4시간 이상'], kidOut: ['1시간 미만', '1~2시간', '2시간 이상'], kidHist: ['없음', '근시억제렌즈', '드림렌즈', '아트로핀 점안'],
+  want: ['얇은 렌즈', '가벼운 안경테', '블루라이트 차단', '변색 렌즈', '누진다초점', '근시억제 렌즈', '콘택트렌즈', '눈 피로 상담', '기타'],
+};
+
+/* ───────── kiosk (customer questionnaire) ───────── */
+const K_STEPS = [
+  { t: '기본 정보를 알려주세요', d: '<b style="color:var(--r)">*</b> 표시는 꼭 적어 주세요', body: () => `
+    <div class="card"><div class="grid g2">
+      ${fld('성함 <b>*</b>', inp('basic.name', 'autocomplete="off" placeholder="홍길동"'))}
+      ${fld('연락처 <b>*</b>', inp('basic.phone', 'type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"'))}
+      ${fld('생년월일', inp('basic.birth', 'type="date"'))}
+      ${fld('직업', inp('basic.job', 'autocomplete="off" placeholder="예: 사무직, 학생"'))}
+    </div>
+    ${qrow('성별', chips('basic.sex', ['남', '여']))}
+    ${qrow('방문 계기', chips('basic.source', QO.source))}</div>` },
+  { t: '오늘 어떤 일로 오셨나요?', d: '해당하는 것을 모두 눌러 주세요', body: () => `
+    <div class="card">${qrow('방문 목적', chips('purpose', QO.purpose, 'multi') + `<div data-show="purpose=기타">${inp('purposeEtc', 'placeholder="기타 내용을 적어 주세요"')}</div>`)}</div>
+    <div class="card">${qrow('불편한 증상', chips('symptoms', QO.symptoms, 'multi'), '여러 개 선택')}
+    ${qrow('가장 불편할 때', chips('worst', QO.worst, 'multi'))}</div>` },
+  { t: '안경 사용과 생활 환경', d: '정확한 처방을 위해 평소 생활을 알려주세요', body: () => `
+    <div class="card">${qrow('현재 착용', chips('wear.cur', QO.wearCur))}${qrow('안경 맞춘 시기', chips('wear.age', QO.wearAge))}
+    ${qrow('착용 시간', chips('wear.time', QO.wearTime, 'multi'))}${qrow('렌즈 종류', chips('wear.lens', QO.lens))}
+    ${qrow('지금 안경 만족도', chips('wear.satis', QO.satis))}${qrow('불편했던 점', inp('wear.complaint', 'placeholder="예: 오후에 눈이 침침해요"'))}</div>
+    <div class="card">${qrow('디지털 기기', chips('life.digital', QO.digital), '하루 사용 시간')}${qrow('주로 보는 거리', chips('life.dist', QO.dist, 'multi'))}
+    ${qrow('운전', chips('life.drive', QO.drive, 'multi'))}${qrow('야외 활동·운동', chips('life.outdoor', QO.outdoor) + inp('life.sport', 'placeholder="종목 (선택)"'))}</div>` },
+  { t: '눈 건강', d: '모르는 항목은 비워 두셔도 됩니다', body: () => `
+    <div class="card">${qrow('눈 질환', chips('health.disease', QO.disease, 'multi') + `<div data-show="health.disease=기타">${inp('health.diseaseEtc', 'placeholder="기타 눈 질환"')}</div>`)}
+    ${qrow('눈 수술', chips('health.surgery', QO.surgery, 'multi') + `<div data-show="health.surgery=기타">${inp('health.surgeryEtc', 'placeholder="기타 수술"')}</div>`)}
+    ${qrow('전신 질환', chips('health.systemic', QO.systemic, 'multi') + `<div data-show="health.systemic=기타">${inp('health.systemicEtc', 'placeholder="기타 질환"')}</div>`)}
+    ${qrow('복용 중인 약', inp('health.meds', 'placeholder="안약 포함, 없으면 비워 두세요"'))}
+    ${qrow('최근 안과 검진', chips('health.lastExam', QO.lastExam))}</div>
+    <div class="card">${qrow('자녀 검사인가요?', chips('kid.on', ['예', '아니오']), '보호자 작성')}
+      <div data-show="kid.on=예">${qrow('자녀 학년', inp('kid.grade', 'placeholder="예: 초등 3학년"'))}${qrow('부모 근시', chips('kid.parent', QO.parent, 'multi'))}
+      ${qrow('근거리 작업', chips('kid.near', QO.kidNear), '하루 · 공부·폰')}${qrow('야외 활동', chips('kid.out', QO.kidOut), '하루')}${qrow('근시 관리 경험', chips('kid.hist', QO.kidHist, 'multi'))}</div></div>` },
+  { t: '상담 희망 · 동의', d: '마지막 단계입니다', body: () => `
+    <div class="card">${qrow('상담 받고 싶은 것', chips('want', QO.want, 'multi') + `<div data-show="want=기타">${inp('wantEtc', 'placeholder="기타 내용"')}</div>`)}${qrow('하고 싶은 말', inp('message', 'placeholder="자유롭게 적어 주세요"'))}</div>
+    <div class="consent"><div style="font-weight:800;font-size:18px;color:var(--navy)">개인정보 수집 · 이용 동의</div>
+      <table><tr><th>수집 항목</th><td>성명, 생년월일, 성별, 연락처, 직업 / <b style="color:var(--r)">민감정보</b>: 눈 질환·수술·전신 질환·복용 약 등 건강 정보, 시력·검안 결과</td></tr>
+      <tr><th>이용 목적</th><td>시력 검사 및 검안, 안경·콘택트렌즈 제작, 착용 후 사후관리 및 재검사 안내</td></tr>
+      <tr><th>보관 방법</th><td>${esc(S.settings.storeName)} 매장 기기 안에만 저장하며 외부 서버로 전송하지 않습니다</td></tr>
+      <tr><th>보유 기간</th><td>최종 방문일로부터 ${esc(S.settings.retention || '5')}년 (기간 경과 또는 동의 철회 시 지체 없이 파기)</td></tr>
+      <tr><th>거부 권리</th><td>동의를 거부할 수 있으며, 필수 항목에 동의하지 않으시면 정확한 검안·제작 서비스 제공이 어려울 수 있습니다. 선택 항목은 거부해도 불이익이 없습니다.</td></tr></table>
+      <div class="ag"><span class="tag req">필수</span><span class="t">개인정보 수집·이용</span>${chips('consent.privacy', ['동의', '동의 안 함'])}</div>
+      <div class="ag"><span class="tag req">필수</span><span class="t">민감정보(건강 정보) 수집·이용</span>${chips('consent.sensitive', ['동의', '동의 안 함'])}</div>
+      <div class="ag"><span class="tag opt">선택</span><span class="t">정기검진·이벤트 문자 수신</span>${chips('consent.marketing', ['동의', '동의 안 함'])}</div>
+      <div data-show="fn:guardian" class="grid g2" style="margin-top:10px">${fld('만 14세 미만 · 보호자 성함 <b>*</b>', inp('consent.gName', 'autocomplete="off"'))}${fld('관계', inp('consent.gRel', 'placeholder="예: 모"'))}</div>
+      <div style="margin-top:14px;font-weight:800;color:var(--navy)">서명 <span class="muted" style="font-weight:500;font-size:14px">손가락이나 펜슬로 서명해 주세요</span></div>
+      <div class="sig-wrap" style="margin-top:8px"><canvas class="sig" id="sig"></canvas><div class="sig-ph" id="sig-ph">여기에 서명</div><button class="btn sm" data-act="sigClear">지우기</button></div>
+    </div>` },
+];
+SHOW.guardian = d => { const a = ageOf(d.basic && d.basic.birth); return (a != null && a < 14) || (a == null && d.kid && d.kid.on === '예'); };
+
+ACT.kiosk = async () => { await flush(); S.q = { id: uid(), basic: {}, consent: {} }; S.qStep = 0; S.kiosk = true; S.unlocked = false; go('kiosk'); };
+VIEWS.kiosk = () => {
+  const st = K_STEPS[S.qStep], n = K_STEPS.length, last = S.qStep === n - 1;
+  B = { doc: S.q, onChange: null };
+  app.innerHTML = `<div class="kiosk"><div class="k-top"><div class="brand"><small>QUESTIONNAIRE</small>${esc(S.settings.storeName)} 문진표</div>
+    <div class="k-prog"><i style="width:${(S.qStep + 1) / n * 100}%"></i></div><div class="k-step">${S.qStep + 1} / ${n}</div><button class="staff-btn" data-act="kExit">직원</button></div>
+    <div class="wrap"><h1 class="kq">${st.t}</h1><p class="kd">${st.d}</p>${st.body()}
+    <div class="k-nav">${S.qStep > 0 ? '<button class="btn" data-act="kPrev">이전</button>' : ''}<button class="btn ${last ? 'gold' : 'pri'}" data-act="${last ? 'kSubmit' : 'kNext'}">${last ? '제출하기' : '다음'}</button></div></div></div>`;
+  hydrate(app, S.q);
+  if (last) setupSig();
+};
+ACT.kPrev = () => { S.qStep--; go('kiosk'); };
+ACT.kNext = () => {
+  if (S.qStep === 0) {
+    if (!(S.q.basic.name || '').trim()) return toast('성함을 입력해 주세요');
+    if (digits(S.q.basic.phone).length < 8) return toast('연락처를 확인해 주세요');
+  }
+  S.qStep++; go('kiosk');
+};
+ACT.kExit = async () => {
+  if (!(await requirePin('직원 확인'))) return;
+  const filled = S.q && (S.q.basic.name || S.qStep > 0);
+  if (filled && !(await confirmDlg('작성 중인 문진표를 닫을까요?', '입력한 내용은 저장되지 않습니다.', '닫기', true))) return;
+  S.kiosk = false; S.q = null; S.unlocked = true; go('home');
+};
+function setupSig() {
+  const cv = document.getElementById('sig'); if (!cv) return;
+  const ph = document.getElementById('sig-ph');
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#17263B';
+  if (S.q.consent.sign) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = S.q.consent.sign; ph.hidden = true; }
+  let drawing = false, last = null;
+  const pt = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  cv.addEventListener('pointerdown', e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); ph.hidden = true; ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fill(); });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+  const end = () => { if (!drawing) return; drawing = false; S.q.consent.sign = cv.toDataURL('image/png'); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+ACT.sigClear = () => { const cv = document.getElementById('sig'); if (!cv) return; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); S.q.consent.sign = ''; document.getElementById('sig-ph').hidden = false; };
+ACT.kSubmit = async () => {
+  const q = S.q, c0 = q.consent || {};
+  if (c0.privacy !== '동의' || c0.sensitive !== '동의') return alertDlg('필수 항목 동의가 필요합니다', '필수 항목에 동의하지 않으시면 문진표를 제출할 수 없습니다. 궁금한 점은 직원에게 말씀해 주세요.');
+  if (SHOW.guardian(q) && !(c0.gName || '').trim()) return toast('보호자 성함을 입력해 주세요');
+  if (!c0.sign) return toast('서명을 해 주세요');
+  const name = q.basic.name.trim(), ph = digits(q.basic.phone);
+  const cs = await DB.all('customers');
+  let c = cs.find(x => (x.name || '').trim() === name && digits(x.phone) === ph);
+  const now = nowISO();
+  if (!c) c = { id: uid(), createdAt: now, memo: '' };
+  Object.assign(c, { name, phone: q.basic.phone, birth: q.basic.birth || c.birth || '', sex: q.basic.sex || c.sex || '', job: q.basic.job || c.job || '', source: q.basic.source || c.source || '', marketing: c0.marketing === '동의', updatedAt: now });
+  q.customerId = c.id; q.createdAt = now; q.updatedAt = now;
+  await DB.put('customers', c); await DB.put('questionnaires', q);
+  S.q = null; go('kioskDone');
+};
+VIEWS.kioskDone = () => {
+  app.innerHTML = `<div class="kiosk"><div class="k-top"><div class="brand"><small>QUESTIONNAIRE</small>${esc(S.settings.storeName)} 문진표</div><span style="flex:1"></span><button class="staff-btn" data-act="kExit">직원</button></div>
+  <div class="wrap"><div class="done"><div class="ok">${ICON.check}</div><h1>작성해 주셔서 감사합니다</h1><p>아이패드를 직원에게 전달해 주세요</p>
+  <button class="btn" data-act="kAgain">다음 분 문진표 작성</button></div></div></div>`;
+};
+ACT.kAgain = () => { S.q = { id: uid(), basic: {}, consent: {} }; S.qStep = 0; go('kiosk'); };
+
+/* questionnaire full view */
+VIEWS.qview = async ({ id }) => {
+  const q = await DB.get('questionnaires', id); if (!q) return go('home');
+  const c = await DB.get('customers', q.customerId);
+  S.params.cid = q.customerId;
+  const cs = q.consent || {};
+  const b = q.basic || {};
+  app.innerHTML = topBar(`${c ? c.name : ''} 문진표`, fmtDate(q.createdAt) + ' ' + fmtTime(q.createdAt), backBtn('backC', '고객')) + `
+  <div class="wrap" style="max-width:860px">
+    <div class="card">${secH('', '기본 정보', 'PROFILE')}
+      <div class="kv"><span>성함</span><b>${esc(b.name)}</b></div><div class="kv"><span>연락처</span><b>${esc(fmtPhone(b.phone))}</b></div>
+      <div class="kv"><span>생년월일</span><b>${esc(fmtDate(b.birth))}</b></div><div class="kv"><span>성별 · 직업</span><b>${esc([b.sex, b.job].filter(Boolean).join(' · '))}</b></div>
+      <div class="kv"><span>방문 계기</span><b>${esc(b.source)}</b></div></div>
+    <div class="card">${secH('', '응답 내용', 'ANSWERS')}${qSummary(q)}</div>
+    <div class="card">${secH('', '동의 · 서명', 'CONSENT')}
+      <div class="kv"><span>개인정보 (필수)</span><b>${esc(cs.privacy)}</b></div><div class="kv"><span>민감정보 (필수)</span><b>${esc(cs.sensitive)}</b></div>
+      <div class="kv"><span>문자 수신 (선택)</span><b>${esc(cs.marketing || '응답 없음')}</b></div>
+      ${cs.gName ? `<div class="kv"><span>보호자</span><b>${esc(cs.gName)} ${cs.gRel ? '(' + esc(cs.gRel) + ')' : ''}</b></div>` : ''}
+      ${cs.sign ? `<div style="margin-top:10px"><img class="sig-img" src="${cs.sign}" alt="서명"></div>` : ''}
+      <div class="foot" style="margin-top:16px"><button class="btn danger sm" data-act="delQ" data-id="${q.id}">문진표 삭제</button></div></div>
+  </div>`;
+};
+ACT.delQ = async a => {
+  if (!(await confirmDlg('문진표를 삭제할까요?', '삭제하면 되돌릴 수 없습니다.', '삭제', true))) return;
+  await DB.del('questionnaires', a.dataset.id); go('customer', { id: S.params.cid });
+};
+
+/* ───────── exam (검안일지) ───────── */
+const MONO = ['운무', '숫자시표', '적녹', '방사선', '적녹', '점군시표 (JCC)', '적녹', '숫자시표 · 최고시력'];
+const BINO = ['양안균형', '숫자시표', '적녹'];
+ACT.newExam = async a => {
+  const cid = a.dataset.id;
+  const qs = (await DB.all('questionnaires')).filter(q => q.customerId === cid).sort((x, y) => (y.createdAt || '').localeCompare(x.createdAt || ''));
+  const q = qs[0];
+  const recentQ = q && daysSince(q.createdAt) <= 30;
+  const e = { id: uid(), customerId: cid, createdAt: nowISO(), date: todayStr(), examiner: S.settings.lastExaminer || '', t1: fmtTime(nowISO()), t2: '',
+    chief: recentQ ? (q.symptoms || []).join(', ') : '', qChecked: '', photos: {}, check: {}, rx: {}, pd: {}, bv: {}, acc: { lagMethod: 'MEM' }, ast: {}, decision: {}, reflect: {}, follow: {}, self: {} };
+  await DB.put('exams', e);
+  go('exam', { id: e.id });
+};
+VIEWS.exam = async ({ id }) => {
+  const e = await DB.get('exams', id); if (!e) return go('home');
+  const c = await DB.get('customers', e.customerId);
+  const [qsAll, esAll] = await Promise.all([DB.all('questionnaires'), DB.all('exams')]);
+  const qsC = qsAll.filter(x => x.customerId === e.customerId).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const q = qsC[0], hq = latestHealthQ(qsC);
+  const prev = esAll.filter(x => x.customerId === e.customerId && x.id !== e.id && examKey(x) < examKey(e) && hasRx(finalOf(x))).sort(byExamDesc)[0];
+  S.exam = e; S.params.cid = e.customerId; S.prevExam = prev || null;
+  B = { doc: e, onChange: () => { if (e.examiner) S.settings.lastExaminer = e.examiner; scheduleSave('exams', () => S.exam); } };
+  const age = c ? ageOf(c.birth) : null;
+  app.innerHTML = topBar(`${c ? c.name : ''} 검안일지`, [age != null ? `만 ${age}세` : '', c && c.sex].filter(Boolean).join(' · ') || 'OPTOMETRY LOG', backBtn('examDone', '고객'), `<span class="save-st" id="save-st">자동 저장</span><button class="tb" data-act="examDone">${ICON.check}완료</button>`) + `
+  <div class="wrap">
+    <div class="card"><div class="grid g4">${fld('검사일', inp('date', 'type="date"'))}${fld('검사자', inp('examiner', 'autocomplete="off"'))}${fld('시작', inp('t1', 'type="time"'))}${fld('종료', inp('t2', 'type="time"'))}</div>
+      <div class="inline" style="margin-top:12px"><div class="f" style="flex:1;min-width:260px"><label>주호소 · 불편 증상</label>${inp('chief', 'autocomplete="off"')}</div><div style="padding-top:22px">${chip('qChecked', '1', '문진표 확인', 'bool', 'no-mb')}</div></div></div>
+    ${q ? `<div class="card"><details class="qs"><summary>${ICON.doc.replace('<svg', '<svg style="width:20px;height:20px"')}최근 문진표 요약 <span class="muted" style="font-weight:500;font-size:13px">${fmtDate(q.createdAt)}</span><span class="sp"></span>${healthBadges(hq)}<span class="muted" style="font-size:13px">펼치기 ▾</span></summary><div style="margin-top:10px">${qSummary(q)}</div></details></div>` : ''}
+
+    <div class="card">${secH('01', '측정 기록', 'MEASUREMENT')}
+      <div class="photos">${photoCol('ark', 'A', 'ARK · KER 출력지', '30%')}${photoCol('subj', 'B', '자각식 굴절검사 화면', '70%')}</div>
+      <h3 class="sub">검사 진행 체크 <span class="muted" style="font-weight:500;font-size:13px">매장 순서 · 단안 R → L</span></h3>
+      <div class="tw"><table class="t ck"><tbody>
+        <tr class="grp"><td></td><td>단안 검사</td><td>R · L</td><td>메모</td></tr>
+        ${MONO.map((nm, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${nm}</td><td class="c">${chip(`check.m${i + 1}.R`, '1', 'R', 'bool', 'r')}${chip(`check.m${i + 1}.L`, '1', 'L', 'bool', 'l')}</td><td>${inp(`check.m${i + 1}.memo`, 'placeholder="예: 축 15→25" autocomplete="off"')}</td></tr>`).join('')}
+        <tr class="grp"><td></td><td>양안 검사</td><td>BIN</td><td></td></tr>
+        ${BINO.map((nm, i) => { const k = MONO.length + i + 1; return `<tr><td class="n">${k}</td><td class="nm">${nm}</td><td class="c">${chip(`check.m${k}.B`, '1', 'BIN', 'bool', 'b')}</td><td>${inp(`check.m${k}.memo`, 'autocomplete="off"')}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      ${qrow('우세안', chips('dominant', [['R', 'R'], ['L', 'L']]))}${qrow('장용 테스트', chips('walk', ['양호', '조정']))}
+    </div>
+
+    <div class="card">${secH('02', '굴절 결과 요약', 'REFRACTION', `<button class="btn sm" data-act="copyPrev" ${prev ? '' : 'disabled'}>이전 최종 → 현재 안경</button><button class="btn sm" data-act="copySubj">자각식 → 최종 처방</button>`)}
+      <div class="tw">${rxTable()}</div>
+      <div class="calc-line" data-calc="delta"></div>
+      <div class="grid g6" style="margin-top:14px">${fld('PD R (mm)', inp('pd.R', 'inputmode="decimal"'))}${fld('PD L (mm)', inp('pd.L', 'inputmode="decimal"'))}${fld('PD 합계', '<div class="in" style="display:flex;align-items:center;background:var(--bg)" data-calc="pdsum"></div>')}
+        ${fld('VD (mm)', inp('pd.vd', 'inputmode="decimal" placeholder="12"'))}${fld('ADD', sel('pd.add', OPT.add))}${fld('프리즘', inp('pd.prism', 'autocomplete="off"'))}</div>
+      <div style="margin-top:12px">${fld('추천 렌즈 (굴절률 · 설계 · 코팅)', inp('pd.lens', 'autocomplete="off"'))}</div>
+    </div>
+
+    <div class="card">${secH('03', '양안시 · 조절 검사', 'BINOCULAR', '<span class="norm">기준값: Morgan 표준</span>')}
+      <h3 class="sub" style="margin-top:0">편위 (사위) · 방향 <span class="muted" style="font-weight:500;font-size:13px">기준 원 1Δ Exo ±2 · 근 3Δ Exo ±3</span></h3>
+      <div class="tw"><table class="t bv"><thead><tr><th style="text-align:left">거리</th><th>수평 방향</th><th>양 (Δ)</th><th>수직 · 상사위</th><th>판정</th></tr></thead><tbody>
+        ${[['dist', '원거리', '6m'], ['near', '근거리', '40cm']].map(([k, l, s]) => `<tr><td class="dl">${l}<small>${s}</small></td><td>${chips(`bv.${k}.h`, ['외사위', '내사위', '정위'])}</td><td style="width:96px">${inp(`bv.${k}.amt`, 'inputmode="decimal" placeholder="Δ"')}</td><td>${chips(`bv.${k}.v`, ['R↑', 'L↑', '없음'])}</td><td data-calc="phoria:${k}" style="width:96px"></td></tr>`).join('')}
+      </tbody></table></div>
+      ${qrow('검사법', chips('bv.method', ['폰그래프 (VG)', '마독스', '가림검사 (CT)'], 'multi'))}
+      <h3 class="sub">조절 검사 <span class="muted" style="font-weight:500;font-size:13px">40cm · 원용 교정 상태</span></h3>
+      ${qrow('Lag 검사법', chips('acc.lagMethod', ['MEM', 'FCC']))}
+      <div class="tw"><table class="t acc"><thead><tr><th style="text-align:left">항목</th><th class="R">R</th><th class="L">L</th><th>기준</th><th>판정</th></tr></thead><tbody>
+        <tr><td class="dl">Lag</td><td style="width:130px">${sel('acc.lagR', OPT.lag)}</td><td style="width:130px">${sel('acc.lagL', OPT.lag)}</td><td class="norm" data-calc="lagnorm"></td><td data-calc="lag" style="width:150px"></td></tr>
+        <tr><td class="dl">NRA<small>양안</small></td><td colspan="2">${sel('acc.nra', OPT.nra)}</td><td class="norm">+2.00 ± 0.50</td><td data-calc="nra"></td></tr>
+        <tr><td class="dl">PRA<small>양안</small></td><td colspan="2">${sel('acc.pra', OPT.pra)}</td><td class="norm">−2.37 ± 1.00</td><td data-calc="pra"></td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="card">${secH('04', '난시 분석 · 처방 결정', 'ANALYSIS')}
+      <div class="tw"><table class="t"><thead><tr><th style="text-align:left">안</th><th>각막난시 · K (C × A)</th><th>전체난시 · ARK</th><th>자각난시 · SUBJ</th><th>판단</th></tr></thead><tbody>
+        ${['R', 'L'].map(eye => `<tr><td class="dl" style="font-weight:800;color:var(--${eye === 'R' ? 'r' : 'l'});text-align:left">${eye}</td><td><div class="kc">${sel(`ast.${eye}.kc`, OPT.cyl)}<span class="muted">×</span>${inp(`ast.${eye}.ka`, 'inputmode="numeric" maxlength="3" placeholder="축"')}</div></td>
+          <td data-calc="cyl:ark:${eye}"></td><td data-calc="cyl:subj:${eye}"></td><td>${chips(`ast.${eye}.judge`, ['각막성', '내부'])}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="hint">ARK · 자각난시는 굴절 결과 표에서 자동으로 가져옵니다. 내부(수정체)난시 ≈ 전체난시 − 각막난시 (축이 다르면 벡터 합성)</div>
+      <h3 class="sub">처방 결정 근거</h3>${chips('decision.type', ['완전교정', '감량처방', '축 조정', '기존 유지'], 'multi')}
+      ${ta('decision.reason', '왜 이 도수로 정했는지 적어 주세요', 3)}
+    </div>
+
+    <div class="card">${secH('05', '검안 회고', 'REFLECTION', '<span class="norm">검사 직후 5분 안에 기록</span>')}
+      <div class="grid g2">${fld('① 느낀 점 <span class="muted" style="font-weight:500">고객 반응 · 검사 흐름 · 판단이 어려웠던 순간</span>', ta('reflect.felt'))}
+        ${fld('② 주의할 점 <span class="muted" style="font-weight:500">다음 검안 · 재방문 시 확인할 것</span>', ta('reflect.caution'))}
+        ${fld('③ 실수한 점 <span class="muted" style="font-weight:500">놓친 단계 · 잘못 읽은 반응</span>', ta('reflect.mistake'))}
+        ${fld('→ 개선 방법', ta('reflect.improve'))}</div>
+      <div style="margin-top:14px">${fld('오늘의 한 줄 배움', inp('reflect.lesson', 'autocomplete="off"'))}</div>
+      ${qrow('사후관리', `<div class="inline">${chip('follow.week1', '1', '1주 적응 확인', 'bool', 'no-mb')}${chip('follow.recheck', '1', '재검 필요', 'bool', 'no-mb')}<span class="muted" style="font-weight:700;font-size:14px">재방문 예정일</span>${inp('follow.revisit', 'type="date" style="max-width:190px"')}${chip('follow.done', '1', '재방문 완료', 'bool', 'no-mb')}</div>`)}
+      ${qrow('자기평가', `<div class="inline"><span class="muted" style="font-weight:700;width:52px">정확도</span>${stars('self.acc')}</div><div class="inline"><span class="muted" style="font-weight:700;width:52px">속도</span>${stars('self.speed')}</div><div class="inline"><span class="muted" style="font-weight:700;width:52px">응대</span>${stars('self.svc')}</div>`)}
+    </div>
+    <div class="foot"><button class="btn danger" data-act="delExam">검안일지 삭제</button><button class="btn pri big" data-act="examDone">${ICON.check}완료</button></div>
+  </div>`;
+  hydrate(app, e);
+  await loadPhoto('ark'); await loadPhoto('subj');
+};
+function rxTable() {
+  const rows = [['ucva', '나안 시력', 'UCVA', true], ['current', '현재 안경', '렌즈미터'], ['ark', 'ARK', 'AVE'], ['subj', '자각식', '완전교정'], ['final', '최종 처방', '★ 처방']];
+  const cells = (r, eye, vaOnly) => vaOnly ? `<td colspan="3" class="na ${eye === 'R' ? 'gs' : 'gs'}"></td><td>${sel(`rx.${r}.${eye}.va`, OPT.va)}</td>`
+    : `<td class="gs">${sel(`rx.${r}.${eye}.sph`, OPT.sph)}</td><td>${sel(`rx.${r}.${eye}.cyl`, OPT.cyl)}</td><td style="width:70px">${inp(`rx.${r}.${eye}.ax`, 'inputmode="numeric" maxlength="3" placeholder="—"')}</td><td>${sel(`rx.${r}.${eye}.va`, OPT.va)}</td>`;
+  return `<table class="t rx"><thead><tr><th rowspan="2" style="text-align:left">구분</th><th colspan="4" class="R gs">R · 우안</th><th colspan="4" class="L gs">L · 좌안</th><th rowspan="2" class="gs">양안 VA</th><th rowspan="2">비고</th></tr>
+    <tr><th class="gs">SPH</th><th>CYL</th><th>AX</th><th>VA</th><th class="gs">SPH</th><th>CYL</th><th>AX</th><th>VA</th></tr></thead><tbody>
+    ${rows.map(([r, l, s, vo]) => `<tr class="${r === 'final' ? 'final' : ''}"><td class="k">${l}<small>${s}</small></td>${cells(r, 'R', vo)}${cells(r, 'L', vo)}<td class="gs" style="width:84px">${sel(`rx.${r}.bin`, OPT.va)}</td><td style="min-width:120px">${inp(`rx.${r}.note`, 'autocomplete="off"')}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+const photoCol = (slot, letter, label, w) => `<div class="ph-col" style="flex:0 0 calc(${w} - 7px);min-width:0"><div class="ph-lab"><i>${letter}</i>${label}</div>
+  <div class="ph" id="ph-${slot}">${ICON.cam}<div>사진 없음</div></div>
+  <div class="ph-btns"><label class="btn sm filebtn">${ICON.cam}촬영 · 선택<input type="file" accept="image/*" data-photo="${slot}"></label><button class="btn sm danger" data-act="delPhoto" data-slot="${slot}" id="phdel-${slot}" hidden>삭제</button></div></div>`;
+async function loadPhoto(slot) {
+  const box = document.getElementById('ph-' + slot); if (!box || !S.exam) return;
+  const id = S.exam.photos && S.exam.photos[slot];
+  const del = document.getElementById('phdel-' + slot);
+  if (!id) { box.className = 'ph'; box.innerHTML = `${ICON.cam}<div>사진 없음<br><span style="font-size:12.5px">${slot === 'ark' ? '세로 출력지 사진' : '가로 화면 사진'}</span></div>`; if (del) del.hidden = true; return; }
+  const p = await DB.get('photos', id);
+  if (!p) { box.className = 'ph'; box.innerHTML = `${ICON.cam}<div>사진을 찾을 수 없음</div>`; return; }
+  const u = URL.createObjectURL(p.blob); S.urls.push(u);
+  box.className = 'ph has'; box.innerHTML = `<img src="${u}" alt="" data-act="viewPhoto" data-src="${u}">`; if (del) del.hidden = false;
+}
+async function compressImage(file, max = 1600, q = 0.8) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('이미지를 읽을 수 없습니다')); i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return await new Promise(res => cv.toBlob(res, 'image/jpeg', q));
+  } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener('change', async ev => {
+  const el = ev.target; if (!el.matches || !el.matches('input[data-photo]')) return;
+  const f = el.files && el.files[0]; if (!f || !S.exam) return;
+  const slot = el.dataset.photo;
+  try {
+    toast('사진 저장 중…');
+    const blob = await compressImage(f);
+    const id = uid(); await DB.put('photos', { id, blob, createdAt: nowISO() });
+    const old = S.exam.photos && S.exam.photos[slot]; if (old) await DB.del('photos', old);
+    setP(S.exam, 'photos.' + slot, id); el.value = '';
+    await DB.put('exams', S.exam); await loadPhoto(slot); toast('사진을 저장했습니다');
+  } catch (err) { console.error(err); toast('사진 저장 실패: ' + (err.message || err)); }
+});
+ACT.delPhoto = async a => {
+  const slot = a.dataset.slot, id = S.exam.photos && S.exam.photos[slot]; if (!id) return;
+  if (!(await confirmDlg('사진을 삭제할까요?', '', '삭제', true))) return;
+  await DB.del('photos', id); delete S.exam.photos[slot]; await DB.put('exams', S.exam); loadPhoto(slot);
+};
+ACT.viewPhoto = a => {
+  modalEl.innerHTML = `<div class="mask img-mask"><img src="${a.dataset.src}" alt=""><button class="btn" data-x="1">닫기</button></div>`;
+  modalEl.onclick = e => { if (e.target.closest('[data-x]') || e.target.classList.contains('mask')) closeModal(); };
+};
+async function delExamPhotos(e) { for (const id of Object.values(e.photos || {})) if (id) await DB.del('photos', id); }
+ACT.examDone = async () => { await flush(); await saveSettingsQuiet(); go('customer', { id: S.params.cid }); };
+ACT.delExam = async () => {
+  if (!(await confirmDlg('검안일지를 삭제할까요?', '입력한 내용과 사진이 모두 삭제되며 되돌릴 수 없습니다.', '삭제', true))) return;
+  savePending = null; clearTimeout(saveTimer);
+  await delExamPhotos(S.exam); await DB.del('exams', S.exam.id); toast('삭제했습니다'); go('customer', { id: S.params.cid });
+};
+ACT.copyPrev = async () => {
+  const p = S.prevExam && finalOf(S.prevExam); if (!p) return;
+  if (hasRx(S.exam.rx.current) && !(await confirmDlg('현재 안경 값을 바꿀까요?', `${fmtDate(S.prevExam.date)} 최종 처방으로 덮어씁니다.`, '바꾸기'))) return;
+  S.exam.rx.current = JSON.parse(JSON.stringify({ R: p.R || {}, L: p.L || {}, bin: p.bin || '', note: `${fmtDate(S.prevExam.date)} 처방` }));
+  hydrate(app, S.exam); changed(); toast('이전 처방을 불러왔습니다');
+};
+ACT.copySubj = async () => {
+  const s = S.exam.rx.subj; if (!hasRx(s)) return toast('자각식 값을 먼저 입력하세요');
+  if (hasRx(S.exam.rx.final) && !(await confirmDlg('최종 처방을 바꿀까요?', '자각식 값으로 덮어씁니다.', '바꾸기'))) return;
+  const note = (S.exam.rx.final && S.exam.rx.final.note) || '';
+  S.exam.rx.final = JSON.parse(JSON.stringify({ R: s.R || {}, L: s.L || {}, bin: s.bin || '', note }));
+  hydrate(app, S.exam); changed(); toast('자각식 값을 복사했습니다');
+};
+async function saveSettingsQuiet() { try { await DB.put('meta', S.settings); } catch (e) {} }
+
+/* calcs */
+const badge = (state, label) => state == null ? '<span class="muted">—</span>' : state === 'ok' ? `<span class="bdg ok">기준 내</span>` : `<span class="bdg gold">기준 밖${label ? ' · ' + label : ''}</span>`;
+CALC.delta = e => {
+  const parts = [];
+  ['R', 'L'].forEach(eye => {
+    const a = getP(e, `rx.current.${eye}`) || {}, b = getP(e, `rx.final.${eye}`) || {};
+    if (has(a.sph) && has(b.sph)) parts.push(`<b class="${eye === 'R' ? 'tr' : 'tl'}">${eye}</b> S ${fmtD(+b.sph - +a.sph)} · C ${fmtD((+b.cyl || 0) - (+a.cyl || 0))}`);
+  });
+  return parts.length ? `기존 안경 대비 최종 처방 변화 &nbsp; ${parts.join(' &nbsp;&nbsp; ')}` : '<span class="muted">현재 안경과 최종 처방을 입력하면 변화량이 자동 계산됩니다</span>';
+};
+CALC.pdsum = e => { const r = parseFloat(getP(e, 'pd.R')), l = parseFloat(getP(e, 'pd.L')); return (!isNaN(r) && !isNaN(l)) ? `<b>${(r + l).toFixed(1)}</b>&nbsp;mm` : '<span class="muted">자동</span>'; };
+CALC.cyl = (e, row, eye) => { const x = getP(e, `rx.${row}.${eye}`); if (!x || !has(x.cyl)) return '<span class="muted">—</span>'; return +x.cyl === 0 ? '0.00' : `${fmtD(x.cyl)} × ${x.ax || '?'}`; };
+CALC.phoria = (e, k) => {
+  const d = getP(e, `bv.${k}`) || {}; if (!d.h) return badge(null);
+  const amt = parseFloat(d.amt); if (d.h !== '정위' && isNaN(amt)) return '<span class="muted">양 입력</span>';
+  const x = d.h === '정위' ? 0 : amt * (d.h === '외사위' ? 1 : -1);
+  const [lo, hi] = k === 'near' ? [0, 6] : [-1, 3];
+  return badge(x < lo || x > hi ? 'out' : 'ok');
+};
+CALC.lagnorm = e => (getP(e, 'acc.lagMethod') === 'FCC') ? 'FCC +0.50 ± 0.50' : 'MEM +0.25 ~ +0.50';
+CALC.lag = e => {
+  const m = getP(e, 'acc.lagMethod') === 'FCC' ? [0, 1] : [0.25, 0.5];
+  const one = (eye) => { const v = getP(e, `acc.lag${eye}`); if (!has(v)) return ''; const n = +v; const st = n < m[0] ? '낮음' : n > m[1] ? '높음' : 'ok'; return `<div style="white-space:nowrap"><b style="color:var(--${eye === 'R' ? 'r' : 'l'})">${eye}</b> ${badge(st === 'ok' ? 'ok' : 'out', st === 'ok' ? '' : st)}</div>`; };
+  return (one('R') + one('L')) || badge(null);
+};
+CALC.nra = e => { const v = getP(e, 'acc.nra'); if (!has(v)) return badge(null); const n = +v; return badge(n < 1.5 ? 'out' : n > 2.5 ? 'out' : 'ok', n < 1.5 ? '낮음' : n > 2.5 ? '높음' : ''); };
+CALC.pra = e => { const v = getP(e, 'acc.pra'); if (!has(v)) return badge(null); const n = +v; return badge(n > -1.37 ? 'out' : 'ok', '낮음'); };
+
+/* ───────── settings / backup ───────── */
+VIEWS.settings = async () => {
+  const d = S.settings; B = { doc: d, onChange: () => scheduleSave('meta', () => S.settings) };
+  let est = '';
+  try { if (navigator.storage && navigator.storage.estimate) { const x = await navigator.storage.estimate(); est = `${(x.usage / 1048576).toFixed(1)} MB 사용 중${x.quota ? ` · 가능 ${(x.quota / 1073741824).toFixed(1)} GB` : ''}`; } } catch (e) {}
+  let persisted = null; try { if (navigator.storage && navigator.storage.persisted) persisted = await navigator.storage.persisted(); } catch (e) {}
+  const { cs, qs, es } = await loadAll(); const ps = await DB.all('photos');
+  const bd = daysSince(d.lastBackupAt);
+  app.innerHTML = topBar('설정', d.storeName, backBtn('home', '홈'), '<span class="save-st" id="save-st"></span>') + `
+  <div class="wrap" style="max-width:860px">
+    <div class="card">${secH('', '백업 · 복원', 'BACKUP')}
+      <div class="kv"><span>마지막 백업</span><b ${bd == null || bd >= 7 ? 'style="color:var(--r)"' : ''}>${d.lastBackupAt ? `${fmtDate(d.lastBackupAt)} ${fmtTime(d.lastBackupAt)} (${bd}일 전)` : '없음'}</b></div>
+      <div class="kv"><span>저장된 기록</span><b>고객 ${cs.length}명 · 문진표 ${qs.length}건 · 검안일지 ${es.length}건 · 사진 ${ps.length}장</b></div>
+      <div class="kv"><span>저장 공간</span><b>${est || '확인 불가'}${persisted === true ? ' · <span style="color:var(--ok)">영구 저장 허용됨</span>' : ''}</b></div>
+      <div class="row-btns" style="margin-top:14px"><button class="btn pri" data-act="backup">전체 백업 (사진 포함)</button><button class="btn" data-act="backupLite">기록만 백업 (사진 제외)</button>
+        <label class="btn filebtn">백업 파일로 복원<input type="file" accept=".json,application/json" id="restore-in"></label><button class="btn" data-act="csv">고객 목록 CSV</button></div>
+      <p class="hint">백업 파일은 공유 창에서 <b>「파일에 저장」 → 「나의 iPad」</b>를 선택해 저장하세요. 아이패드를 바꾸거나 앱을 다시 설치할 때 이 파일로 모든 기록을 되살릴 수 있습니다.</p>
+    </div>
+    <div class="card">${secH('', '매장 · 보안', 'SETTINGS')}
+      <div class="grid g2">${fld('매장명', inp('storeName', 'autocomplete="off"'))}${fld('개인정보 보유 기간 (년)', sel('retention', ['1', '2', '3', '5', '10'].map(v => `<option>${v}</option>`).join('')))}</div>
+      ${qrow('자동 잠금', chips('lockMin', [['3', '3분'], ['5', '5분'], ['10', '10분'], ['30', '30분']]), '사용하지 않을 때')}
+      <div class="row-btns" style="margin-top:10px"><button class="btn" data-act="changePin">${ICON.lock}관리자 PIN 변경</button></div>
+    </div>
+    <div class="card">${secH('', '꼭 알아두세요', 'NOTICE')}
+      <div class="kv"><span>저장 위치</span><b>모든 기록은 이 아이패드의 앱 저장 공간에만 있습니다. 외부 서버로 보내지 않습니다.</b></div>
+      <div class="kv"><span>아이콘 삭제 금지</span><b style="color:var(--r)">홈 화면에서 앱 아이콘을 삭제하면 저장된 기록도 함께 삭제됩니다. 삭제 전 반드시 백업하세요.</b></div>
+      <div class="kv"><span>아이패드 암호</span><b>아이패드 잠금 암호를 꼭 설정하세요. 앱 PIN은 화면 잠금용이고, 실제 데이터 보호는 기기 암호가 담당합니다.</b></div>
+      <div class="kv"><span>고객 작성 시</span><b>설정 → 손쉬운 사용 → 사용법 유도를 켜고 문진표 화면에서 실행하면 고객이 다른 앱으로 나가지 못합니다.</b></div>
+    </div>
+    <div class="card">${secH('', '데이터 삭제', 'DANGER')}
+      <p class="hint" style="margin-top:0">고객·문진표·검안일지·사진을 모두 지웁니다. 매장명과 PIN은 남습니다.</p>
+      <button class="btn danger" data-act="wipe">모든 기록 삭제</button>
+    </div>
+    <p class="hint" style="text-align:center">검안 고객관리 v${VERSION}</p>
+  </div>`;
+  d.lockMin = String(d.lockMin || '5');
+  hydrate(app, d);
+  document.getElementById('restore-in').addEventListener('change', restoreFile);
+};
+ACT.changePin = async () => {
+  if (!(await requirePin('현재 PIN 확인'))) return;
+  const p1 = await pinPad({ title: '새 PIN', sub: '숫자 4자리' }); if (!p1) return;
+  const p2 = await pinPad({ title: '새 PIN 확인', sub: '한 번 더 입력하세요' }); if (!p2) return;
+  if (p1 !== p2) return alertDlg('PIN이 일치하지 않습니다', '다시 시도해 주세요.');
+  S.settings.salt = uid(); S.settings.pinHash = await hashPin(p1, S.settings.salt); await DB.put('meta', S.settings); toast('PIN을 변경했습니다');
+};
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+const stamp = () => { const d = new Date(); return `${ymd(d).replace(/-/g, '')}_${pad2(d.getHours())}${pad2(d.getMinutes())}`; };
+async function shareOrDownload(file) {
+  if (navigator.canShare && navigator.share) {
+    try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return true; } }
+    catch (err) { if (err && err.name === 'AbortError') return false; console.warn(err); }
+  }
+  const u = URL.createObjectURL(file); const a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return true;
+}
+async function offerFile(file, title, msg) {
+  const ok = await dialog({ title, msg: `${msg}<br><span class="muted" style="font-size:13px">${esc(file.name)} · ${(file.size / 1048576).toFixed(2)} MB</span>`, buttons: [{ label: '취소', value: false }, { label: '저장하기', value: true, cls: 'pri' }] });
+  if (!ok) return false;
+  return shareOrDownload(file);
+}
+async function buildBackup(withPhotos) {
+  const [cs, qs, es] = await Promise.all([DB.all('customers'), DB.all('questionnaires'), DB.all('exams')]);
+  const ps = withPhotos ? await DB.all('photos') : [];
+  const head = { app: 'optolog', format: 1, appVersion: VERSION, exportedAt: nowISO(), withPhotos, counts: { customers: cs.length, questionnaires: qs.length, exams: es.length, photos: ps.length }, settings: S.settings, customers: cs, questionnaires: qs, exams: es };
+  const parts = [JSON.stringify(head).slice(0, -1), ',"photos":['];
+  for (let i = 0; i < ps.length; i++) { const data = await blobToDataURL(ps[i].blob); parts.push((i ? ',' : '') + JSON.stringify({ id: ps[i].id, createdAt: ps[i].createdAt, data })); }
+  parts.push(']}');
+  return new File(parts, `검안관리_백업_${withPhotos ? '전체' : '기록'}_${stamp()}.json`, { type: 'application/json' });
+}
+async function doBackup(withPhotos) {
+  toast('백업 파일을 만드는 중…');
+  const f = await buildBackup(withPhotos);
+  const ok = await offerFile(f, '백업 파일 준비 완료', '「저장하기」를 누른 뒤 <b>파일에 저장 → 나의 iPad</b>를 선택하세요.');
+  if (ok) { S.settings.lastBackupAt = nowISO(); await DB.put('meta', S.settings); toast('백업 완료'); if (S.view === 'settings' || S.view === 'home') go(S.view); }
+}
+ACT.backup = () => doBackup(true);
+ACT.backupLite = () => doBackup(false);
+ACT.csv = async () => {
+  const { cs, qs, es } = await loadAll(); const lv = lastVisitMap(qs, es);
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ['고객명', '생년월일', '성별', '연락처', '직업', '방문계기', '문자수신', '최근방문', '검안횟수', '최근검안일', 'R_SPH', 'R_CYL', 'R_AX', 'R_VA', 'L_SPH', 'L_CYL', 'L_AX', 'L_VA', 'PD', 'ADD', '재방문예정'];
+  const rows = cs.map(c => {
+    const mine = es.filter(e => e.customerId === c.id).sort(byExamDesc); const e = mine.find(x => hasRx(finalOf(x))); const f = e ? finalOf(e) : {}; const R = f.R || {}, L = f.L || {};
+    const pd = e && e.pd ? ((parseFloat(e.pd.R) || 0) + (parseFloat(e.pd.L) || 0) || '') : '';
+    const rv = mine.find(x => x.follow && x.follow.revisit && !x.follow.done);
+    return [c.name, c.birth, c.sex, fmtPhone(c.phone), c.job, c.source, c.marketing ? 'Y' : 'N', lv[c.id] || '', mine.length, e ? e.date : '', R.sph, R.cyl, R.ax, R.va, L.sph, L.cyl, L.ax, L.va, pd, e && e.pd ? e.pd.add : '', rv ? rv.follow.revisit : ''].map(q).join(',');
+  });
+  const f = new File(['﻿' + [head.join(','), ...rows].join('\r\n')], `검안관리_고객목록_${stamp()}.csv`, { type: 'text/csv' });
+  offerFile(f, '고객 목록 CSV 준비 완료', '엑셀이나 넘버스에서 열 수 있습니다. 연락처가 들어 있으니 보관에 주의하세요.');
+};
+async function restoreFile(ev) {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (e) { return alertDlg('파일을 읽을 수 없습니다', '검안관리 백업 파일(.json)인지 확인해 주세요.'); }
+  if (!data || data.app !== 'optolog' || !Array.isArray(data.customers)) return alertDlg('백업 파일이 아닙니다', '검안관리 앱에서 만든 백업 파일을 선택해 주세요.');
+  const c = data.counts || {};
+  if (!(await confirmDlg('백업 파일로 복원할까요?', `${fmtDate(data.exportedAt)} ${fmtTime(data.exportedAt)} 백업<br>고객 ${c.customers || 0}명 · 문진표 ${c.questionnaires || 0}건 · 검안일지 ${c.exams || 0}건 · 사진 ${c.photos || 0}장<br><br><b style="color:var(--r)">지금 이 아이패드의 기록은 모두 지워지고 백업 내용으로 바뀝니다.</b>${data.withPhotos ? '' : '<br>이 백업에는 사진이 없습니다.'}`, '복원', true))) return;
+  toast('복원 중…');
+  try {
+    for (const s of ['customers', 'questionnaires', 'exams', 'photos']) await DB.clear(s);
+    for (const x of data.customers) await DB.put('customers', x);
+    for (const x of data.questionnaires || []) await DB.put('questionnaires', x);
+    for (const x of data.exams || []) await DB.put('exams', x);
+    for (const p of data.photos || []) { const blob = await (await fetch(p.data)).blob(); await DB.put('photos', { id: p.id, createdAt: p.createdAt, blob }); }
+    if (data.settings && data.settings.pinHash) { S.settings = Object.assign({}, data.settings, { id: 'settings', lastBackupAt: data.exportedAt }); await DB.put('meta', S.settings); }
+    await alertDlg('복원 완료', '백업 파일의 관리자 PIN으로 잠금을 풀어 주세요.');
+    S.unlocked = false; S.resume = { view: 'home', params: {} }; go('lock');
+  } catch (err) { console.error(err); alertDlg('복원 중 오류', esc(err.message || err)); }
+}
+ACT.wipe = async () => {
+  if (!(await confirmDlg('모든 기록을 삭제할까요?', '고객·문진표·검안일지·사진이 모두 삭제되며 되돌릴 수 없습니다. 먼저 백업했는지 확인하세요.', '다음', true))) return;
+  if (!(await requirePin('삭제 확인 · PIN 입력'))) return;
+  for (const s of ['customers', 'questionnaires', 'exams', 'photos']) await DB.clear(s);
+  toast('모든 기록을 삭제했습니다'); go('settings');
+};
+
+/* ───────── boot ───────── */
+async function boot() {
+  try { await DB.open(); }
+  catch (e) { app.innerHTML = `<div class="center-screen"><div class="card hero"><h1>저장소를 열 수 없습니다</h1><p>사파리 개인정보 보호 브라우징 모드이거나 저장 공간이 부족할 수 있습니다. 홈 화면 앱으로 다시 실행해 주세요.</p></div></div>`; return; }
+  S.settings = await DB.get('meta', 'settings');
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let ok = false; try { ok = sessionStorage.getItem('browserOk') === '1'; } catch (e) {}
+  if (!isStandalone() && !ok) return go('install');
+  boot2();
+}
+function boot2() { if (!S.settings) return go('setup'); go('lock'); }
+boot();
+</script>
+</body>
+</html>

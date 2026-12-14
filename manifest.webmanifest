@@ -1,0 +1,17 @@
+{
+  "name": "검안 고객관리",
+  "short_name": "검안관리",
+  "description": "문진표 · 검안일지 · 고객 기록을 아이패드 안에만 저장하는 안경원용 고객관리 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F5F8",
+  "theme_color": "#17263B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
